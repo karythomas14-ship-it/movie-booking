@@ -1,0 +1,1259 @@
+/* =====================================================
+   MOVIE BOOKING - GLOBAL CSS
+   Theme: Black - Red - White
+===================================================== */
+
+
+/* =====================================================
+   1. ROOT VARIABLES
+===================================================== */
+
+:root {
+  --primary: #e50914;
+  --primary-hover: #ff2935;
+  --primary-dark: #3b1015;
+
+  --bg-main: #080808;
+  --bg-card: #151515;
+  --bg-header: #111111;
+  --bg-sidebar: #111111;
+
+  --border: #292929;
+
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --text-muted: #777777;
+
+  --radius: 8px;
+  --transition: 0.25s ease;
+}
+
+
+/* =====================================================
+   2. RESET CSS
+===================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+input,
+textarea,
+select {
+  outline: none;
+}
+
+
+/* =====================================================
+   3. CUSTOMER MAIN LAYOUT
+===================================================== */
+
+.main-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg-main);
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  min-height: 400px;
+}
+
+
+/* =====================================================
+   4. HEADER
+===================================================== */
+
+.main-header {
+  width: 100%;
+  background: #080808;
+  color: white;
+}
+
+.topbar {
+  width: 100%;
+  min-height: 38px;
+  background: #191919;
+  border-bottom: 1px solid var(--border);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.topbar-button {
+  padding: 5px 13px;
+  color: var(--primary);
+  background: #351014;
+  border-radius: 20px;
+  font-weight: bold;
+  transition: var(--transition);
+}
+
+.topbar-button:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.header-container {
+  width: 92%;
+  max-width: 1200px;
+  min-height: 90px;
+  margin: auto;
+  padding: 15px 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  white-space: nowrap;
+}
+
+.header-logo-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  background: var(--primary);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 24px;
+}
+
+.header-logo-text {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.header-logo-text span {
+  color: var(--primary);
+}
+
+.header-search {
+  width: 280px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 25px;
+  overflow: hidden;
+}
+
+.header-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 15px;
+  border: none;
+  color: #222;
+  background: white;
+}
+
+.header-search button {
+  height: 100%;
+  padding: 0 14px;
+  border: none;
+  background: white;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.header-login,
+.header-register,
+.header-admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.header-login {
+  color: white;
+}
+
+.header-login:hover {
+  color: var(--primary);
+}
+
+.header-register {
+  color: white;
+  background: var(--primary);
+}
+
+.header-register:hover {
+  background: var(--primary-hover);
+}
+
+.header-admin {
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.header-admin:hover {
+  color: white;
+  background: var(--primary);
+}
+
+
+/* =====================================================
+   5. NAVBAR
+===================================================== */
+
+.navbar {
+  width: 100%;
+  background: #111;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.navbar-container {
+  width: 92%;
+  max-width: 1200px;
+  min-height: 55px;
+  margin: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.navbar-left,
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.navbar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: white;
+  font-size: 13px;
+  transition: var(--transition);
+}
+
+.navbar a:hover,
+.navbar a.active {
+  color: var(--primary);
+}
+
+
+/* =====================================================
+   6. FOOTER
+===================================================== */
+
+.footer {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 30px;
+  background: #160609;
+  color: white;
+}
+
+.footer-container {
+  width: 92%;
+  max-width: 1200px;
+  margin: auto;
+  padding-bottom: 30px;
+
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 35px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.footer-logo-icon {
+  color: var(--primary);
+  font-size: 24px;
+}
+
+.footer-brand p {
+  max-width: 280px;
+  margin-top: 15px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.footer-column h3 {
+  margin-bottom: 5px;
+  color: var(--primary);
+  font-size: 14px;
+}
+
+.footer-column a,
+.footer-column p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  transition: var(--transition);
+}
+
+.footer-column a:hover {
+  color: white;
+  padding-left: 4px;
+}
+
+.footer-bottom {
+  width: 100%;
+  padding: 18px 4%;
+  border-top: 1px solid #492027;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #888;
+  font-size: 12px;
+}
+
+
+/* =====================================================
+   7. GENERAL PAGE
+===================================================== */
+
+.page-container {
+  width: 92%;
+  max-width: 1200px;
+  min-height: 400px;
+  margin: auto;
+  padding: 45px 0;
+}
+
+.page-container h1 {
+  margin-bottom: 15px;
+  color: white;
+  font-size: 30px;
+}
+
+.page-container p {
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.page-title {
+  margin-bottom: 25px;
+  color: var(--primary);
+  font-size: 28px;
+}
+
+.section-title {
+  margin-bottom: 20px;
+  padding-left: 12px;
+  border-left: 4px solid var(--primary);
+  color: white;
+  font-size: 23px;
+}
+
+
+/* =====================================================
+   8. HOME PAGE
+===================================================== */
+
+.welcome-section {
+  margin-top: 35px;
+  padding: 50px 30px;
+  border: 1px solid #492025;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    120deg,
+    #350d11,
+    #171010,
+    #111111
+  );
+}
+
+.welcome-section h2 {
+  margin-bottom: 15px;
+  color: var(--primary);
+  font-size: 26px;
+}
+
+
+/* =====================================================
+   9. BUTTON
+===================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 11px 20px;
+  border: none;
+  border-radius: 6px;
+
+  font-weight: bold;
+  transition: var(--transition);
+}
+
+.btn-primary {
+  color: white;
+  background: var(--primary);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  color: var(--primary);
+  background: transparent;
+  border: 1px solid var(--primary);
+}
+
+.btn-outline:hover {
+  color: white;
+  background: var(--primary);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* =====================================================
+   10. LOGIN / REGISTER
+===================================================== */
+
+.auth-container {
+  min-height: 75vh;
+  padding: 35px 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+  padding: 35px;
+
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.auth-card h1 {
+  margin-bottom: 10px;
+  color: var(--primary);
+  text-align: center;
+}
+
+.auth-card > p {
+  margin-bottom: 25px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  color: #ddd;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+
+  color: white;
+  background: #202020;
+
+  border: 1px solid #353535;
+  border-radius: 6px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary);
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 13px;
+
+  color: white;
+  background: var(--primary);
+
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.auth-submit:hover {
+  background: var(--primary-hover);
+}
+
+.auth-link {
+  color: var(--primary);
+}
+
+
+/* =====================================================
+   11. MOVIE CARD
+===================================================== */
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.movie-card {
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: var(--transition);
+}
+
+.movie-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary);
+  box-shadow: 0 8px 25px rgba(229, 9, 20, 0.15);
+}
+
+.movie-card img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.movie-card-content {
+  padding: 15px;
+}
+
+.movie-card h3 {
+  margin-bottom: 8px;
+  color: white;
+  font-size: 15px;
+}
+
+.movie-card p {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+
+/* =====================================================
+   12. ADMIN LAYOUT
+===================================================== */
+
+.admin-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+
+  overflow-x: hidden;
+  background: var(--bg-main);
+  color: white;
+}
+
+
+/* =====================================================
+   13. ADMIN SIDEBAR
+===================================================== */
+
+.admin-layout .admin-sidebar {
+  display: flex;
+  flex-direction: column;
+
+  width: 260px;
+  min-width: 260px;
+  min-height: 100vh;
+
+  padding: 18px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+}
+
+
+/* ADMIN BRAND */
+
+.admin-layout .admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding-bottom: 25px;
+
+  border-bottom: 1px solid var(--border);
+
+  color: white;
+  text-decoration: none;
+}
+
+.admin-layout .admin-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+
+  border-radius: 50%;
+  background: var(--primary);
+
+  font-size: 24px;
+}
+
+.admin-layout .admin-brand h2 {
+  margin: 0 0 5px;
+  color: white;
+  font-size: 15px;
+}
+
+.admin-layout .admin-brand span {
+  color: var(--primary);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+
+/* ADMIN USER */
+
+.admin-layout .admin-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-layout .admin-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+
+  border-radius: 50%;
+  background: var(--primary);
+
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.admin-layout .admin-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-layout .admin-user-info strong {
+  color: white;
+  font-size: 13px;
+}
+
+.admin-layout .admin-user-info span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+
+/* =====================================================
+   14. ADMIN NAVIGATION - FIX MENU DÍNH CHỮ
+===================================================== */
+
+.admin-layout .admin-navigation {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  flex: 1;
+  width: 100%;
+  padding-top: 12px;
+}
+
+.admin-layout .admin-menu-group {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.admin-layout .admin-menu-title {
+  display: block;
+  width: 100%;
+
+  margin: 18px 0 12px;
+  color: var(--text-muted);
+
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.admin-layout .admin-menu-link {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+
+  width: 100%;
+  min-height: 43px;
+
+  margin: 0 0 5px;
+  padding: 11px 12px;
+
+  gap: 10px;
+
+  color: #bbb;
+  background: transparent;
+
+  border: none;
+  border-radius: 6px;
+
+  font-size: 13px;
+  line-height: 1.4;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: var(--transition);
+}
+
+.admin-layout .admin-menu-link:hover {
+  color: white;
+  background: #251012;
+}
+
+.admin-layout .admin-menu-link.active {
+  color: #ff333d;
+  background: #3b1015;
+}
+
+.admin-layout .admin-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  min-width: 20px;
+}
+
+
+/* =====================================================
+   15. ADMIN SIDEBAR FOOTER
+===================================================== */
+
+.admin-layout .admin-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-layout .admin-back-home,
+.admin-layout .admin-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  width: 100%;
+  padding: 11px;
+
+  color: var(--primary);
+  font-size: 13px;
+  text-decoration: none;
+
+  transition: var(--transition);
+}
+
+.admin-layout .admin-back-home:hover,
+.admin-layout .admin-logout:hover {
+  background: #251012;
+  border-radius: 6px;
+}
+
+
+/* =====================================================
+   16. ADMIN MAIN
+===================================================== */
+
+.admin-layout .admin-main {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+
+/* ADMIN TOPBAR */
+
+.admin-layout .admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  height: 66px;
+  min-height: 66px;
+
+  padding: 0 30px;
+
+  background: #111;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-layout .admin-topbar h1 {
+  margin: 0;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.admin-layout .admin-topbar > span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+
+/* ADMIN CONTENT */
+
+.admin-layout .admin-content {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+
+  padding: 35px;
+  background: var(--bg-main);
+}
+
+
+/* =====================================================
+   17. ADMIN TABLE
+===================================================== */
+
+.admin-table-container {
+  width: 100%;
+  overflow-x: auto;
+
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.admin-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.admin-table th {
+  padding: 15px;
+  color: white;
+  background: #1c1c1c;
+  text-align: left;
+  font-size: 13px;
+}
+
+.admin-table td {
+  padding: 14px 15px;
+  color: #ccc;
+  border-top: 1px solid var(--border);
+}
+
+.admin-table tr:hover td {
+  background: #191919;
+}
+
+
+/* =====================================================
+   18. ADMIN STATISTICS
+===================================================== */
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-stat-card {
+  padding: 22px;
+
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.admin-stat-card h3 {
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.admin-stat-card strong {
+  color: var(--primary);
+  font-size: 28px;
+}
+
+
+/* =====================================================
+   19. LOADING
+===================================================== */
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 200px;
+  gap: 15px;
+
+  color: var(--text-secondary);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+
+  border: 4px solid #333;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =====================================================
+   20. NOT FOUND
+===================================================== */
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 70vh;
+  text-align: center;
+}
+
+.not-found h1 {
+  color: var(--primary);
+  font-size: 100px;
+}
+
+.not-found h2 {
+  margin-bottom: 12px;
+}
+
+.not-found p {
+  color: var(--text-secondary);
+}
+
+
+/* =====================================================
+   21. SCROLLBAR
+===================================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+
+/* =====================================================
+   22. RESPONSIVE - TABLET
+===================================================== */
+
+@media (max-width: 1000px) {
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .header-container {
+    flex-wrap: wrap;
+  }
+
+  .header-search {
+    order: 3;
+    width: 100%;
+  }
+
+  .admin-layout .admin-sidebar {
+    width: 230px;
+    min-width: 230px;
+  }
+
+  .admin-layout .admin-content {
+    padding: 20px;
+  }
+}
+
+
+/* =====================================================
+   23. RESPONSIVE - MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+  /* HEADER */
+
+  .topbar-content {
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .header-container {
+    width: 94%;
+    gap: 12px;
+  }
+
+  .header-logo-text {
+    font-size: 15px;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .header-login,
+  .header-register,
+  .header-admin {
+    padding: 7px;
+    font-size: 11px;
+  }
+
+  /* NAVBAR */
+
+  .navbar-container {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+
+  .navbar-left,
+  .navbar-right {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* FOOTER */
+
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .footer-bottom {
+    text-align: center;
+  }
+
+  /* PAGE */
+
+  .page-container {
+    padding: 25px 0;
+  }
+
+  .page-container h1 {
+    font-size: 23px;
+  }
+
+  /* MOVIES */
+
+  .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* ADMIN SIDEBAR */
+
+  .admin-layout .admin-sidebar {
+    width: 65px;
+    min-width: 65px;
+    padding: 10px 5px;
+  }
+
+  .admin-layout .admin-brand {
+    justify-content: center;
+  }
+
+  .admin-layout .admin-brand > div:last-child,
+  .admin-layout .admin-user-info,
+  .admin-layout .admin-menu-title,
+  .admin-layout .admin-menu-link > span:last-child,
+  .admin-layout .admin-sidebar-footer {
+    display: none;
+  }
+
+  .admin-layout .admin-user {
+    justify-content: center;
+  }
+
+  .admin-layout .admin-menu-link {
+    justify-content: center;
+    padding: 10px 5px;
+  }
+
+  /* ADMIN TOPBAR */
+
+  .admin-layout .admin-topbar {
+    padding: 0 12px;
+  }
+
+  .admin-layout .admin-topbar h1 {
+    font-size: 13px;
+  }
+
+  .admin-layout .admin-content {
+    padding: 15px;
+  }
+
+  /* ADMIN STATS */
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+
+  /* AUTH */
+
+  .auth-card {
+    padding: 22px;
+  }
+}

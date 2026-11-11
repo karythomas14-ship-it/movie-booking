@@ -1,0 +1,19 @@
+# Dependencies / Thư viện
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment Variables (Chặn tuyệt đối không cho lộ mật khẩu)
+.env
+client/.env
+server/.env
+
+# Build outputs & Logs
+dist/
+build/
+*.log
+npm-debug.log*
+
+# OS specific files
+.DS_Store
+Thumbs.db
