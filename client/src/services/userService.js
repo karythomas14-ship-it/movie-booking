@@ -1,0 +1,48 @@
+import api from "./api";
+
+/**
+ * Lấy danh sách người dùng dành cho Admin (có tìm kiếm, lọc, phân trang, sắp xếp)
+ * @param {{ search?: string, role?: string, status?: string, page?: number, limit?: number, sortBy?: string, sortOrder?: string }} params
+ */
+export const getUsers = async (params = {}) => {
+  const response = await api.get("/users", { params });
+  return response.data;
+};
+
+/**
+ * Khóa hoặc mở khóa tài khoản người dùng (Admin)
+ * @param {string} userId
+ * @param {"active" | "blocked"} status
+ */
+export const updateUserStatus = async (userId, status) => {
+  const response = await api.put(`/users/${userId}/status`, { status });
+  return response.data;
+};
+
+/**
+ * Cập nhật hồ sơ cá nhân của người dùng đang đăng nhập
+ * @param {{ fullName: string, phone?: string }} profileData
+ */
+export const updateMyProfile = async (profileData) => {
+  const response = await api.put("/users/me", profileData);
+  return response.data;
+};
+
+/**
+ * Đổi mật khẩu của người dùng đang đăng nhập
+ * @param {{ currentPassword: string, newPassword: string, confirmPassword?: string }} passwordData
+ */
+export const changeMyPassword = async (passwordData) => {
+  const response = await api.put("/users/change-password", passwordData);
+  return response.data;
+};
+
+const userService = {
+  getUsers,
+  updateUserStatus,
+  updateMyProfile,
+  changeMyPassword,
+};
+
+export default userService;
+

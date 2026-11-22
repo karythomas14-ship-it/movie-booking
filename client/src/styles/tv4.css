@@ -1,0 +1,197 @@
+.tv4-narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+.tv4-muted { color: var(--text-secondary); font-size: 0.9em; }
+.tv4-hint { margin-top: 12px; color: var(--text-muted); font-size: 0.85em; }
+.tv4-mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; word-break: break-all; }
+
+.tv4-alert {
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.tv4-alert-error { border-color: var(--primary); color: #ff8a8f; }
+.tv4-alert-success { border-color: #2e7d32; color: #7ddc84; }
+
+.tv4-empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.tv4-empty a { color: var(--primary); }
+
+.tv4-card {
+  padding: 20px;
+  margin-bottom: 20px;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.tv4-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tv4-card-title { margin: 0 0 4px; font-size: 1.25rem; color: var(--text-primary); }
+.tv4-section-title { margin: 18px 0 10px; font-size: 1rem; color: var(--text-primary); }
+
+.tv4-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tv4-row:last-of-type { border-bottom: none; }
+.tv4-total { font-size: 1.1rem; }
+.tv4-total strong { color: var(--primary); }
+
+.tv4-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.tv4-chip {
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+}
+
+.tv4-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.tv4-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+.tv4-badge-pending_payment { color: #ffb74d; border-color: #ffb74d; }
+.tv4-badge-confirmed { color: #7ddc84; border-color: #2e7d32; }
+.tv4-badge-cancelled { color: var(--text-secondary); border-color: var(--text-muted); }
+.tv4-badge-expired { color: #ff8a8f; border-color: var(--primary); }
+
+.tv4-countdown {
+  padding: 10px 14px;
+  text-align: center;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.tv4-countdown strong { font-size: 1.4rem; color: var(--text-primary); }
+.tv4-countdown-warning { border-color: var(--primary); }
+.tv4-countdown-warning strong { color: var(--primary); }
+
+.tv4-methods { display: grid; gap: 10px; }
+.tv4-method {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+.tv4-method:hover { border-color: var(--primary); }
+.tv4-method.active { border-color: var(--primary); background: var(--primary-dark); }
+
+.tv4-ticket {
+  overflow: hidden;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--primary);
+  border-radius: 12px;
+}
+.tv4-ticket-top {
+  padding: 20px;
+  background: var(--primary-dark);
+  border-bottom: 2px dashed var(--primary);
+}
+.tv4-ticket-brand { font-size: 0.8rem; font-weight: bold; letter-spacing: 2px; color: var(--primary); }
+.tv4-ticket-title { margin: 6px 0 2px; font-size: 1.6rem; color: var(--text-primary); }
+.tv4-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 20px;
+}
+.tv4-ticket-grid div { display: flex; flex-direction: column; gap: 2px; }
+.tv4-ticket-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px;
+  border-top: 2px dashed var(--border);
+}
+.tv4-ticket-code strong {
+  font-size: 2rem;
+  letter-spacing: 6px;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--text-primary);
+}
+
+.tv4-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.tv4-tab {
+  padding: 8px 16px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition: var(--transition);
+}
+.tv4-tab:hover { border-color: var(--primary); color: var(--text-primary); }
+.tv4-tab.active { color: white; background: var(--primary); border-color: var(--primary); }
+
+.tv4-list { display: grid; gap: 16px; }
+.tv4-list .tv4-card { margin-bottom: 0; }
+
+.tv4-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.tv4-filters select {
+  min-width: 200px;
+  padding: 9px 12px;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tv4-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.tv4-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+.tv4-table th,
+.tv4-table td { padding: 12px 14px; vertical-align: top; border-bottom: 1px solid var(--border); }
+.tv4-table th { color: var(--text-secondary); background: var(--bg-card); white-space: nowrap; }
+.tv4-table tr:last-child td { border-bottom: none; }
+
+@media (max-width: 600px) {
+  .tv4-ticket-grid { grid-template-columns: 1fr; }
+  .tv4-card-head { flex-direction: column; }
+}
+
+@media print {
+  .tv4-no-print,
+  .main-header,
+  .navbar,
+  .main-footer,
+  footer,
+  header,
+  nav { display: none !important; }
+  body, .main-layout, .main-content, .page-container { background: #fff !important; }
+  .tv4-ticket { color: #000; background: #fff; border-color: #000; }
+  .tv4-ticket *,
+  .tv4-ticket .tv4-muted { color: #000 !important; }
+  .tv4-ticket-top { background: #eee; }
+}

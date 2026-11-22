@@ -55,7 +55,7 @@ function Footer() {
 
           <Link to="/movies">Phim đang chiếu</Link>
           <Link to="/showtimes">Lịch chiếu</Link>
-          <Link to="/bookings">Đặt vé xem phim</Link>
+          <Link to="/booking">Đặt vé xem phim</Link>
           <Link to="/promotions">Khuyến mãi</Link>
         </div>
 

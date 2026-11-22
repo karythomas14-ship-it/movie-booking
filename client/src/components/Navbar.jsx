@@ -8,6 +8,10 @@ function Navbar() {
 
         {/* Menu bên trái */}
         <div className="nav-left">
+          <NavLink to="/movies">
+            🎬 Phim
+          </NavLink>
+
           <NavLink to="/cinemas">
             📍 Chọn rạp
           </NavLink>

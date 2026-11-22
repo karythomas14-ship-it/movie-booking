@@ -12,13 +12,25 @@ connectDB();
 const app = express();
 
 // Middleware cơ bản
-app.use(cors()); // Cho phép Frontend gọi API sang
+app.use(cors({ origin: process.env.CLIENT_URL || true })); // Cho phép Frontend gọi API sang
 app.use(express.json()); // Đọc dữ liệu dạng JSON client gửi lên
 
 // Định nghĩa các Route cơ bản (Sau này gộp route của TV1, TV2, TV3, TV4 vào đây)
 app.get("/", (req, res) => {
   res.send("API Movie Booking ADSTORMS SCEW is running...");
 });
+
+// ----- Các route API -----
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/users", require("./routes/userRoutes"));
+app.use("/api/movies", require("./routes/movieRoutes"));
+app.use("/api/cinemas", require("./routes/cinemaRoutes"));
+const roomRoutes = require("./routes/roomRoutes");
+app.use("/api/cinemas", roomRoutes.cinemaRoomsRouter); // GET /api/cinemas/:cinemaId/rooms
+app.use("/api/rooms", roomRoutes);
+app.use("/api/showtimes", require("./routes/showtimeRoutes"));
+app.use("/api/bookings", require("./routes/bookingRoutes"));
+app.use("/api/payments", require("./routes/paymentRoutes"));
 
 // Lắng nghe cổng PORT
 const PORT = process.env.PORT || 5000;

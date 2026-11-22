@@ -2,6 +2,33 @@ import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
 import AdminLayout from "./layouts/AdminLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// --- CÁC TRANG THUỘC TV1 (AUTHENTICATION & USER MANAGEMENT) ---
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import Profile from "./pages/auth/Profile";
+import UserManagement from "./pages/admin/UserManagement";
+
+// --- Trang của TV3 ---
+import ShowtimeList from "./pages/showtimes/ShowtimeList";
+import SeatMap from "./pages/showtimes/SeatMap";
+import ShowtimeManagement from "./pages/showtimes/ShowtimeManagement";
+import RoomManagement from "./pages/showtimes/RoomManagement";
+
+// --- Trang của TV2 ---
+import MovieList from "./pages/movies/MovieList";
+import MovieDetail from "./pages/movies/MovieDetail";
+import MovieManagement from "./pages/movies/MovieManagement";
+import CinemaList from "./pages/cinemas/CinemaList";
+import CinemaManagement from "./pages/cinemas/CinemaManagement";
+
+// --- Trang của TV4 ---
+import Booking from "./pages/bookings/Booking";
+import Payment from "./pages/bookings/Payment";
+import Ticket from "./pages/bookings/Ticket";
+import BookingHistory from "./pages/bookings/BookingHistory";
+import BookingManagement from "./pages/bookings/BookingManagement";
 
 // --- CÁC COMPONENT TẠM THỜI (HIỂN THỊ NỘI DUNG) ---
 
@@ -49,25 +76,46 @@ function App() {
         {/* ================= GIAO DIỆN KHÁCH HÀNG (USER) ================= */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/movies" element={<ComingSoon title="Danh sách phim" />} />
-          <Route path="/cinemas" element={<ComingSoon title="Hệ thống rạp" />} />
-          <Route path="/showtimes" element={<ComingSoon title="Lịch chiếu" />} />
-          <Route path="/login" element={<ComingSoon title="Đăng nhập" />} />
-          <Route path="/register" element={<ComingSoon title="Đăng ký tài khoản" />} />
-          <Route path="/profile" element={<ComingSoon title="Hồ sơ cá nhân" />} />
-          <Route path="/booking" element={<ComingSoon title="Đặt vé xem phim" />} />
-          <Route path="/booking-history" element={<ComingSoon title="Lịch sử đặt vé" />} />
+          <Route path="/movies" element={<MovieList />} />
+          <Route path="/movies/:id" element={<MovieDetail />} />
+          <Route path="/cinemas" element={<CinemaList />} />
+          <Route path="/showtimes" element={<ShowtimeList />} />
+          <Route path="/showtimes/:id/seats" element={<SeatMap />} />
+
+          {/* Các trang thông tin chưa phát triển (tránh 404 từ menu/footer) */}
+          {[
+            ["promotions", "Khuyến mãi"], ["events", "Tổ chức sự kiện"],
+            ["services", "Dịch vụ giải trí"], ["about", "Giới thiệu"],
+            ["contact", "Liên hệ"], ["careers", "Tuyển dụng"],
+            ["terms", "Điều khoản sử dụng"], ["privacy", "Chính sách bảo mật"],
+            ["payment-policy", "Chính sách thanh toán"], ["faq", "Câu hỏi thường gặp"],
+          ].map(([path, title]) => (
+            <Route key={path} path={`/${path}`} element={<ComingSoon title={title} />} />
+          ))}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/profile" element={<Profile />} />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/booking" element={<Booking />} />
+            <Route path="/payment/:bookingId" element={<Payment />} />
+            <Route path="/tickets/:id" element={<Ticket />} />
+            <Route path="/booking-history" element={<BookingHistory />} />
+          </Route>
         </Route>
 
         {/* ================= GIAO DIỆN QUẢN TRỊ (ADMIN) ================= */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="movies" element={<ComingSoon title="Quản lý phim (Admin)" />} />
-          <Route path="cinemas" element={<ComingSoon title="Quản lý rạp (Admin)" />} />
-          <Route path="rooms" element={<ComingSoon title="Quản lý phòng chiếu (Admin)" />} />
-          <Route path="showtimes" element={<ComingSoon title="Quản lý lịch chiếu (Admin)" />} />
-          <Route path="bookings" element={<ComingSoon title="Quản lý đơn vé (Admin)" />} />
-          <Route path="users" element={<ComingSoon title="Quản lý người dùng (Admin)" />} />
+        <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="movies" element={<MovieManagement />} />
+            <Route path="cinemas" element={<CinemaManagement />} />
+            <Route path="rooms" element={<RoomManagement />} />
+            <Route path="showtimes" element={<ShowtimeManagement />} />
+            <Route path="bookings" element={<BookingManagement />} />
+            <Route path="users" element={<UserManagement />} />
+          </Route>
         </Route>
 
         {/* Trang 404 */}

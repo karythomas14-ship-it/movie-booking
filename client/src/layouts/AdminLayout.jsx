@@ -1,7 +1,15 @@
-import React from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 function AdminLayout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
   return (
     <div className="admin-layout">
       {/* SIDEBAR BÊN TRÁI */}
@@ -15,9 +23,11 @@ function AdminLayout() {
         </Link>
 
         <div className="admin-user">
-          <div className="admin-avatar">A</div>
+          <div className="admin-avatar">
+            {(user?.fullName || "A").charAt(0).toUpperCase()}
+          </div>
           <div className="admin-user-info">
-            <strong>Administrator</strong>
+            <strong>{user?.fullName || "Administrator"}</strong>
             <span>Quản trị viên</span>
           </div>
         </div>
@@ -57,7 +67,20 @@ function AdminLayout() {
         </nav>
 
         <div className="admin-sidebar-footer">
-          <Link to="/" className="admin-back-home">← Về trang chủ</Link>
+          <Link to="/profile" className="admin-back-home">
+            👤 Hồ sơ cá nhân
+          </Link>
+          <Link to="/" className="admin-back-home">
+            ← Về trang chủ
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="admin-logout"
+            style={{ background: "transparent", border: "none", textAlign: "left" }}
+          >
+            ⎋ Đăng xuất
+          </button>
         </div>
       </aside>
 
@@ -65,7 +88,7 @@ function AdminLayout() {
       <div className="admin-main">
         <header className="admin-topbar">
           <h1>HỆ THỐNG QUẢN TRỊ</h1>
-          <span>Xin chào, Admin</span>
+          <span>Xin chào, {user?.fullName || "Admin"}</span>
         </header>
 
         <main className="admin-content">
