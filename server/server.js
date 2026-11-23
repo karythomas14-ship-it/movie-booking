@@ -2,6 +2,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const connectDB = require("./config/db");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 // Load biến môi trường từ file .env
 dotenv.config();
@@ -31,6 +32,10 @@ app.use("/api/rooms", roomRoutes);
 app.use("/api/showtimes", require("./routes/showtimeRoutes"));
 app.use("/api/bookings", require("./routes/bookingRoutes"));
 app.use("/api/payments", require("./routes/paymentRoutes"));
+
+// Xử lý route không tồn tại + lỗi chung (PHẢI đặt SAU tất cả route)
+app.use(notFound);
+app.use(errorHandler);
 
 // Lắng nghe cổng PORT
 const PORT = process.env.PORT || 5000;
