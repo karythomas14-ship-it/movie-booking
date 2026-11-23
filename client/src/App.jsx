@@ -115,6 +115,11 @@ function App() {
             <Route path="showtimes" element={<ShowtimeManagement />} />
             <Route path="bookings" element={<BookingManagement />} />
             <Route path="users" element={<UserManagement />} />
+            {/* --- Route admin mới: mỗi người thêm vào khối của mình --- */}
+            {/* TV1: ... */}
+            {/* TV2: ... */}
+            {/* TV3: ... */}
+            {/* TV4: ... */}
           </Route>
         </Route>
 

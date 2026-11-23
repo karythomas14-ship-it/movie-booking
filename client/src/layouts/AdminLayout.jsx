@@ -64,6 +64,12 @@ function AdminLayout() {
             <span className="admin-menu-icon">🎟️</span>
             <span>Quản lý đơn vé</span>
           </NavLink>
+
+          {/* ===== MỖI NGƯỜI CHỈ THÊM MENU VÀO KHỐI CỦA MÌNH (tránh xung đột khi ghép code) ===== */}
+          {/* --- TV1: thêm mục menu (banner, khuyến mãi, tin tức...) bên dưới dòng này --- */}
+          {/* --- TV2: thêm mục menu (đánh giá...) bên dưới dòng này --- */}
+          {/* --- TV3: thêm mục menu (bảng giá...) bên dưới dòng này --- */}
+          {/* --- TV4: thêm mục menu (combo, voucher, soát vé...) bên dưới dòng này --- */}
         </nav>
 
         <div className="admin-sidebar-footer">
