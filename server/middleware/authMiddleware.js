@@ -62,6 +62,19 @@ const protect = async (req, res, next) => {
       });
     }
 
+    // Vô hiệu hóa token cũ nếu mật khẩu đã được thay đổi sau thời điểm cấp token
+    if (user.passwordChangedAt && decoded.iat) {
+      const changedTimestamp = Math.floor(
+        new Date(user.passwordChangedAt).getTime() / 1000
+      );
+      if (decoded.iat < changedTimestamp) {
+        return res.status(401).json({
+          success: false,
+          message: "Mật khẩu đã được thay đổi. Vui lòng đăng nhập lại.",
+        });
+      }
+    }
+
     req.user = user;
     next();
   } catch (error) {

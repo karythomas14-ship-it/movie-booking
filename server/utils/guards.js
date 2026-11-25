@@ -32,5 +32,10 @@ const lazyGuard = (modulePath, names, label) => (req, res, next) => {
 
 const protect = lazyGuard("../middleware/authMiddleware", AUTH_NAMES, "authMiddleware");
 const adminOnly = lazyGuard("../middleware/adminMiddleware", ADMIN_NAMES, "adminMiddleware");
+const staffOrAdmin = lazyGuard(
+  "../middleware/adminMiddleware",
+  ["staffOrAdmin", ...ADMIN_NAMES],
+  "staffOrAdminMiddleware"
+);
 
-module.exports = { protect, adminOnly };
+module.exports = { protect, adminOnly, staffOrAdmin };

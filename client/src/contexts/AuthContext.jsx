@@ -137,8 +137,10 @@ export function AuthProvider({ children }) {
     }));
   };
 
-  // Kiểm tra quyền admin
+  // Kiểm tra quyền admin và staff
   const isAdmin = user?.role === "admin";
+  const isStaff = user?.role === "staff";
+  const isStaffOrAdmin = user?.role === "admin" || user?.role === "staff";
 
   // Kiểm tra đăng nhập
   const isAuthenticated = Boolean(user);
@@ -148,6 +150,8 @@ export function AuthProvider({ children }) {
     loading,
     isAuthenticated,
     isAdmin,
+    isStaff,
+    isStaffOrAdmin,
     login,
     register,
     logout,

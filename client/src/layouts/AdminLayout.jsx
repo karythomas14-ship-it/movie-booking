@@ -67,6 +67,26 @@ function AdminLayout() {
 
           {/* ===== MỖI NGƯỜI CHỈ THÊM MENU VÀO KHỐI CỦA MÌNH (tránh xung đột khi ghép code) ===== */}
           {/* --- TV1: thêm mục menu (banner, khuyến mãi, tin tức...) bên dưới dòng này --- */}
+          <NavLink to="/admin/banners" className="admin-menu-link">
+            <span className="admin-menu-icon">🖼️</span>
+            <span>Quản lý banner</span>
+          </NavLink>
+          <NavLink to="/admin/promotions" className="admin-menu-link">
+            <span className="admin-menu-icon">🎁</span>
+            <span>Quản lý khuyến mãi</span>
+          </NavLink>
+          <NavLink to="/admin/news" className="admin-menu-link">
+            <span className="admin-menu-icon">📰</span>
+            <span>Quản lý tin tức</span>
+          </NavLink>
+          <NavLink to="/admin/contacts" className="admin-menu-link">
+            <span className="admin-menu-icon">✉️</span>
+            <span>Quản lý liên hệ</span>
+          </NavLink>
+          <NavLink to="/admin/faqs" className="admin-menu-link">
+            <span className="admin-menu-icon">❓</span>
+            <span>Quản lý FAQ</span>
+          </NavLink>
           {/* --- TV2: thêm mục menu (đánh giá...) bên dưới dòng này --- */}
           {/* --- TV3: thêm mục menu (bảng giá...) bên dưới dòng này --- */}
           {/* --- TV4: thêm mục menu (combo, voucher, soát vé...) bên dưới dòng này --- */}
