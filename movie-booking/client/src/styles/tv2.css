@@ -1,0 +1,208 @@
+/* ===== TV2: Phim, Rạp, Đánh giá, Tìm kiếm, Upload =====
+   Dùng đúng token của global.css (đen - đỏ). Prefix tv2- để không đụng CSS của người khác. */
+:root {
+  --tv2-red: #e50914;
+  --tv2-red-hover: #ff2935;
+  --tv2-bg: #080808;
+  --tv2-card: #151515;
+  --tv2-card-2: #1c1c1c;
+  --tv2-border: #292929;
+  --tv2-text: #ffffff;
+  --tv2-muted: #aaaaaa;
+  --tv2-dim: #777777;
+  --tv2-star: #f5b301;
+  --tv2-ok: #22c55e;
+  --tv2-radius: 8px;
+  --tv2-ease: 0.25s ease;
+}
+
+.tv2-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 18px; border-radius: var(--tv2-radius);
+  border: 1px solid var(--tv2-border); background: var(--tv2-card-2); color: var(--tv2-text);
+  font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none;
+  transition: background var(--tv2-ease), border-color var(--tv2-ease), transform var(--tv2-ease);
+}
+.tv2-btn:hover { border-color: var(--tv2-red); }
+.tv2-btn:focus-visible, .tv2-chip:focus-visible, .tv2-star-btn:focus-visible,
+.tv2-search__input:focus-visible, .tv2-field:focus-visible { outline: 2px solid var(--tv2-red-hover); outline-offset: 2px; }
+.tv2-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.tv2-btn--primary { background: var(--tv2-red); border-color: var(--tv2-red); }
+.tv2-btn--primary:hover:not(:disabled) { background: var(--tv2-red-hover); border-color: var(--tv2-red-hover); }
+.tv2-btn--danger:hover { background: #3a0b0e; }
+.tv2-btn--sm { height: 32px; padding: 0 12px; font-size: 13px; }
+
+.tv2-field {
+  width: 100%; min-height: 44px; padding: 10px 14px; border-radius: var(--tv2-radius);
+  border: 1px solid var(--tv2-border); background: var(--tv2-bg); color: var(--tv2-text); font: inherit; font-size: 14px;
+  transition: border-color var(--tv2-ease);
+}
+.tv2-field:focus { border-color: var(--tv2-red); outline: none; }
+textarea.tv2-field { resize: vertical; min-height: 96px; line-height: 1.5; }
+
+/* ---------- Ô tìm kiếm trên menu ---------- */
+.tv2-search { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+.tv2-search__form {
+  display: flex; align-items: center; height: 44px; padding: 0 6px 0 18px;
+  background: #fff; border-radius: 999px;
+}
+.tv2-search__input { flex: 1; min-width: 0; border: 0; background: transparent; color: #111; font: inherit; font-size: 14px; outline: none; }
+.tv2-search__input:focus-visible { outline: none; }
+.tv2-search__form:focus-within { box-shadow: 0 0 0 2px var(--tv2-red); }
+.tv2-search__clear { border: 0; background: transparent; color: #666; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 8px; }
+.tv2-search__btn {
+  width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--tv2-red); color: #fff;
+  display: grid; place-items: center; cursor: pointer; transition: background var(--tv2-ease);
+}
+.tv2-search__btn:hover { background: var(--tv2-red-hover); }
+.tv2-search__panel {
+  position: absolute; z-index: 1000; top: calc(100% + 8px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none;
+  max-height: 420px; overflow-y: auto; background: var(--tv2-card); border: 1px solid var(--tv2-border);
+  border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+.tv2-search__item {
+  display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 8px; cursor: pointer; color: var(--tv2-text);
+}
+.tv2-search__item[aria-selected="true"], .tv2-search__item:hover { background: var(--tv2-card-2); }
+.tv2-search__thumb { width: 40px; height: 56px; flex: none; object-fit: cover; border-radius: 6px; background: var(--tv2-border); }
+.tv2-search__title { margin: 0; font-size: 14px; font-weight: 600; }
+.tv2-search__meta { margin: 2px 0 0; font-size: 12px; color: var(--tv2-muted); }
+.tv2-search__state { padding: 14px 12px; font-size: 13px; color: var(--tv2-muted); }
+
+/* ---------- Lọc thể loại ---------- */
+.tv2-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.tv2-chip {
+  height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--tv2-border);
+  background: var(--tv2-card); color: var(--tv2-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: color var(--tv2-ease), border-color var(--tv2-ease), background var(--tv2-ease);
+}
+.tv2-chip:hover { color: var(--tv2-text); border-color: var(--tv2-red); }
+.tv2-chip[aria-pressed="true"] { background: var(--tv2-red); border-color: var(--tv2-red); color: #fff; }
+
+/* ---------- Trailer ---------- */
+.tv2-modal {
+  position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 16px;
+  background: rgba(0, 0, 0, 0.82);
+}
+.tv2-modal__box { position: relative; width: min(960px, 100%); }
+.tv2-modal__title { margin: 0 0 10px; font-size: 16px; font-weight: 700; padding-right: 48px; }
+.tv2-modal__close {
+  position: absolute; top: -4px; right: 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--tv2-border);
+  background: var(--tv2-card); color: #fff; font-size: 20px; cursor: pointer;
+}
+.tv2-modal__close:hover { border-color: var(--tv2-red); }
+.tv2-modal__frame { aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: 12px; background: #000; }
+.tv2-modal__fallback { padding: 32px; text-align: center; background: var(--tv2-card); border-radius: 12px; color: var(--tv2-muted); }
+
+/* ---------- Sao ---------- */
+.tv2-stars { position: relative; display: inline-block; line-height: 1; letter-spacing: 2px; white-space: nowrap; }
+.tv2-stars__base { color: #3a3a3a; }
+.tv2-stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: var(--tv2-star); }
+.tv2-star-input { display: inline-flex; gap: 4px; }
+.tv2-star-btn { position: relative; display: inline-block; border: 0; background: transparent; padding: 0 2px; cursor: pointer; line-height: 1; color: #3a3a3a; transition: transform var(--tv2-ease); }
+.tv2-star-btn__base { color: #3a3a3a; }
+.tv2-star-btn__fill { position: absolute; inset: 0 auto 0 2px; overflow: hidden; color: var(--tv2-star); text-align: left; pointer-events: none; }
+.tv2-star-btn:hover { transform: scale(1.15); }
+
+/* ---------- Đánh giá ---------- */
+.tv2-reviews { margin-top: 40px; }
+.tv2-reviews__title { margin: 0 0 20px; font-size: 22px; font-weight: 700; }
+.tv2-reviews__summary {
+  display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: center;
+  padding: 20px; background: var(--tv2-card); border: 1px solid var(--tv2-border); border-radius: var(--tv2-radius);
+}
+.tv2-reviews__avg { text-align: center; }
+.tv2-reviews__avg strong { display: block; font-size: 44px; line-height: 1.1; }
+.tv2-reviews__avg span { display: block; margin-top: 6px; font-size: 13px; color: var(--tv2-muted); }
+.tv2-bars { display: grid; gap: 6px; }
+.tv2-bar { display: grid; grid-template-columns: 28px 1fr 32px; gap: 10px; align-items: center; font-size: 13px; color: var(--tv2-muted); }
+.tv2-bar__track { height: 8px; background: var(--tv2-border); border-radius: 99px; overflow: hidden; }
+.tv2-bar__fill { height: 100%; background: var(--tv2-star); border-radius: 99px; }
+.tv2-review-form, .tv2-review-mine, .tv2-review {
+  padding: 16px 18px; background: var(--tv2-card); border: 1px solid var(--tv2-border); border-radius: var(--tv2-radius);
+}
+.tv2-review-form, .tv2-review-mine { margin-top: 16px; }
+.tv2-review-form h3, .tv2-review-mine h3 { margin: 0 0 12px; font-size: 16px; }
+.tv2-review-form__row { display: grid; gap: 12px; }
+.tv2-review-form__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.tv2-reviews__list { display: grid; gap: 12px; margin-top: 16px; }
+.tv2-review__head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.tv2-avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--tv2-red); display: grid; place-items: center; font-weight: 700; }
+.tv2-review__name { margin: 0; font-size: 14px; font-weight: 600; }
+.tv2-review__date { margin: 2px 0 0; font-size: 12px; color: var(--tv2-dim); }
+.tv2-review__text { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #ddd; white-space: pre-wrap; word-break: break-word; }
+.tv2-note { margin: 12px 0 0; padding: 10px 14px; border-radius: var(--tv2-radius); font-size: 13px; border: 1px solid var(--tv2-border); }
+.tv2-note--ok { color: var(--tv2-ok); border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); }
+.tv2-note--error { color: #ff6b73; border-color: rgba(229, 9, 20, 0.5); background: rgba(229, 9, 20, 0.08); }
+.tv2-note--warn { color: #f5b301; border-color: rgba(245, 179, 1, 0.4); background: rgba(245, 179, 1, 0.08); }
+.tv2-empty { padding: 32px 16px; text-align: center; color: var(--tv2-muted); font-size: 14px; }
+.tv2-muted { color: var(--tv2-muted); }
+
+/* ---------- Trang rạp ---------- */
+.tv2-page { max-width: 1200px; margin: 0 auto; padding: 32px 16px 64px; color: var(--tv2-text); }
+.tv2-page__title { margin: 0 0 6px; font-size: 30px; font-weight: 700; }
+.tv2-page__sub { margin: 0 0 24px; color: var(--tv2-muted); font-size: 14px; }
+.tv2-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.tv2-toolbar .tv2-field { max-width: 320px; }
+.tv2-region { margin: 32px 0 14px; display: flex; align-items: baseline; gap: 10px; font-size: 18px; font-weight: 700; }
+.tv2-region small { font-size: 13px; font-weight: 400; color: var(--tv2-muted); }
+.tv2-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.tv2-cinema {
+  display: flex; flex-direction: column; gap: 10px; padding: 18px; background: var(--tv2-card);
+  border: 1px solid var(--tv2-border); border-radius: var(--tv2-radius); transition: border-color var(--tv2-ease), transform var(--tv2-ease);
+}
+.tv2-cinema:hover { border-color: rgba(229, 9, 20, 0.6); transform: translateY(-2px); }
+.tv2-cinema h3 { margin: 0; font-size: 17px; }
+.tv2-cinema p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--tv2-muted); }
+.tv2-cinema__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+.tv2-skeleton { height: 168px; border-radius: var(--tv2-radius); background: linear-gradient(90deg, #151515 25%, #212121 50%, #151515 75%); background-size: 200% 100%; animation: tv2-shimmer 1.4s infinite linear; }
+@keyframes tv2-shimmer { to { background-position: -200% 0; } }
+
+/* ---------- Admin: quản lý đánh giá ---------- */
+.tv2-admin { padding: 24px; color: var(--tv2-text); }
+.tv2-admin h1 { margin: 0 0 4px; font-size: 24px; }
+.tv2-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.tv2-stat { min-width: 120px; padding: 12px 16px; background: var(--tv2-card); border: 1px solid var(--tv2-border); border-radius: var(--tv2-radius); }
+.tv2-stat strong { display: block; font-size: 22px; }
+.tv2-stat span { font-size: 12px; color: var(--tv2-muted); }
+.tv2-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.tv2-filters .tv2-field { width: auto; min-width: 180px; }
+.tv2-table-wrap { overflow-x: auto; border: 1px solid var(--tv2-border); border-radius: var(--tv2-radius); background: var(--tv2-card); }
+.tv2-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tv2-table th, .tv2-table td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--tv2-border); }
+.tv2-table th { color: var(--tv2-muted); font-weight: 600; font-size: 13px; white-space: nowrap; background: #111; }
+.tv2-table tr:last-child td { border-bottom: 0; }
+.tv2-table td.tv2-comment { min-width: 260px; max-width: 420px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+.tv2-table tr[data-hidden="true"] td { opacity: 0.6; }
+.tv2-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+.tv2-badge--visible { color: var(--tv2-ok); border-color: rgba(34, 197, 94, 0.5); }
+.tv2-badge--hidden { color: var(--tv2-muted); border-color: var(--tv2-border); }
+.tv2-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tv2-pager { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; color: var(--tv2-muted); font-size: 13px; }
+.tv2-toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 3000; padding: 12px 18px; border-radius: var(--tv2-radius);
+  background: var(--tv2-card); border: 1px solid var(--tv2-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); font-size: 14px;
+}
+.tv2-toast[data-type="success"] { border-color: rgba(34, 197, 94, 0.6); }
+.tv2-toast[data-type="error"] { border-color: rgba(229, 9, 20, 0.7); }
+
+/* ---------- Upload poster / trailer ---------- */
+.tv2-upload { display: grid; gap: 8px; }
+.tv2-upload__label { font-size: 13px; color: var(--tv2-muted); }
+.tv2-upload__row { display: flex; gap: 8px; }
+.tv2-upload__preview { width: 96px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; border: 1px solid var(--tv2-border); }
+.tv2-upload__progress { height: 6px; border-radius: 99px; background: var(--tv2-border); overflow: hidden; }
+.tv2-upload__progress i { display: block; height: 100%; background: var(--tv2-red); transition: width 0.2s ease; }
+
+@media (max-width: 640px) {
+  .tv2-reviews__summary { grid-template-columns: 1fr; }
+  .tv2-page__title { font-size: 24px; }
+  .tv2-toolbar .tv2-field { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv2-skeleton { animation: none; }
+  .tv2-cinema, .tv2-btn, .tv2-star-btn { transition: none; transform: none !important; }
+}
+
+.header-search-wrap { flex: 1; min-width: 220px; max-width: 420px; }
+@media (max-width: 900px) { .header-search-wrap { order: 3; max-width: none; width: 100%; flex-basis: 100%; } }
