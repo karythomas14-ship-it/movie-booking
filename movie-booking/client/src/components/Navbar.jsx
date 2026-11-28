@@ -27,16 +27,20 @@ function Navbar() {
             Khuyến mãi
           </NavLink>
 
-          <NavLink to="/events">
-            Tổ chức sự kiện
-          </NavLink>
-
-          <NavLink to="/services">
-            Dịch vụ giải trí
+          <NavLink to="/news">
+            Tin tức
           </NavLink>
 
           <NavLink to="/about">
             Giới thiệu
+          </NavLink>
+
+          <NavLink to="/contact">
+            Liên hệ
+          </NavLink>
+
+          <NavLink to="/faq">
+            FAQ
           </NavLink>
         </div>
 

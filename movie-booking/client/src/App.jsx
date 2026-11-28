@@ -5,6 +5,19 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
+import Home from "./pages/home/Home";
+import Promotions from "./pages/content/Promotions";
+import News from "./pages/content/News";
+import About from "./pages/content/About";
+import Contact from "./pages/content/Contact";
+import Faq from "./pages/content/Faq";
+import BannerManagement from "./pages/admin/BannerManagement";
+import PromotionManagement from "./pages/admin/PromotionManagement";
+import NewsManagement from "./pages/admin/NewsManagement";
+import ContactManagement from "./pages/admin/ContactManagement";
+import FaqManagement from "./pages/admin/FaqManagement";
 import Profile from "./pages/auth/Profile";
 import UserManagement from "./pages/admin/UserManagement";
 
@@ -33,19 +46,6 @@ import ReviewManagement from "./pages/admin/ReviewManagement";
 import PricingManagement from "./pages/showtimes/PricingManagement";
 
 
-function HomePage() {
-  return (
-    <div className="page-container">
-      <h1>Chào mừng đến với Movie Booking</h1>
-      <p>Hệ thống đặt vé xem phim trực tuyến hàng đầu.</p>
-      <div className="welcome-section">
-        <h2>Khám phá phim hay mỗi ngày</h2>
-        <p>Lựa chọn rạp chiếu, suất chiếu và đặt ghế ngồi nhanh chóng, tiện lợi.</p>
-      </div>
-    </div>
-  );
-}
-
 function ComingSoon({ title }) {
   return (
     <div className="page-container">
@@ -62,24 +62,33 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<MainLayout />}>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<Home />} />
           <Route path="/movies" element={<MovieList />} />
           <Route path="/movies/:id" element={<MovieDetail />} />
           <Route path="/cinemas" element={<CinemaList />} />
           <Route path="/showtimes" element={<ShowtimeList />} />
           <Route path="/showtimes/:id/seats" element={<SeatMap />} />
 
+          {/* Trang nội dung của TV1 */}
+          <Route path="/promotions" element={<Promotions />} />
+          <Route path="/news" element={<News />} />
+          <Route path="/news/:id" element={<News />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/faq" element={<Faq />} />
+
           {[
-            ["promotions", "Khuyến mãi"], ["events", "Tổ chức sự kiện"],
-            ["services", "Dịch vụ giải trí"], ["about", "Giới thiệu"],
-            ["contact", "Liên hệ"], ["careers", "Tuyển dụng"],
-            ["terms", "Điều khoản sử dụng"], ["privacy", "Chính sách bảo mật"],
-            ["payment-policy", "Chính sách thanh toán"], ["faq", "Câu hỏi thường gặp"],
+            ["events", "Tổ chức sự kiện"], ["services", "Dịch vụ giải trí"],
+            ["careers", "Tuyển dụng"], ["terms", "Điều khoản sử dụng"],
+            ["privacy", "Chính sách bảo mật"], ["payment-policy", "Chính sách thanh toán"],
           ].map(([path, title]) => (
             <Route key={path} path={`/${path}`} element={<ComingSoon title={title} />} />
           ))}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<Profile />} />
           </Route>
@@ -105,6 +114,11 @@ function App() {
             <Route path="combos" element={<ComboManagement />} />
             <Route path="vouchers" element={<VoucherManagement />} />
             <Route path="users" element={<UserManagement />} />
+            <Route path="banners" element={<BannerManagement />} />
+            <Route path="promotions" element={<PromotionManagement />} />
+            <Route path="news" element={<NewsManagement />} />
+            <Route path="contacts" element={<ContactManagement />} />
+            <Route path="faqs" element={<FaqManagement />} />
           </Route>
         </Route>
 

@@ -1,0 +1,762 @@
+/* ==========================================================================
+   TV1 CINESTAR-INSPIRED HOME & CONTENT PAGES – BLACK & RED NEON CINEMA
+   Scope: Chỉ áp dụng cho Trang chủ (/), Khuyến mãi (/promotions), Tin tức (/news),
+   Giới thiệu (/about), Liên hệ (/contact), FAQ (/faq) và Admin Content của TV1.
+========================================================================== */
+
+:root:root {
+  --cinema-bg: #080808;
+  --cinema-surface: #141416;
+  --cinema-surface-raised: #202024;
+  --cinema-red: #e50914;
+  --cinema-red-hover: #ff3040;
+  --cinema-glow: rgba(229, 9, 20, 0.25);
+  --cinema-white: #f8f8f8;
+  --cinema-muted: #a1a1aa;
+  --cinema-border: rgba(255, 255, 255, 0.1);
+}
+
+html body .tv1-home-page,
+html body .tv1-content-page {
+  width: 100%;
+  background: var(--cinema-bg);
+  color: var(--cinema-white);
+  font-family: var(--tv1-font);
+  padding-bottom: 64px;
+}
+
+html body .tv1-home-page *,
+html body .tv1-content-page * {
+  font-family: var(--tv1-font);
+  box-sizing: border-box;
+}
+
+html body .tv1-container {
+  width: 92%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   1. HERO BANNER SLIDER (CINESTAR STYLE IN BLACK & RED NEON)
+========================================================================== */
+
+html body .tv1-hero-slider {
+  position: relative;
+  width: 100%;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(229, 9, 20, 0.22), transparent 52%),
+    linear-gradient(180deg, #0b0608 0%, #080808 100%);
+  border-bottom: 1px solid rgba(229, 9, 20, 0.28);
+  padding: 36px 0 42px;
+  overflow: hidden;
+}
+
+html body .tv1-hero-slide-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 32px;
+  align-items: center;
+  background: linear-gradient(135deg, #151013 0%, #0e0e11 65%, #19090d 100%);
+  border: 1.5px solid rgba(229, 9, 20, 0.55);
+  border-radius: 20px;
+  padding: 40px 42px;
+  box-shadow:
+    0 0 36px rgba(229, 9, 20, 0.22),
+    0 24px 60px rgba(0, 0, 0, 0.75);
+  min-height: 410px;
+}
+
+html body .tv1-hero-slide-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  z-index: 2;
+}
+
+html body .tv1-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(229, 9, 20, 0.16);
+  border: 1px solid rgba(229, 9, 20, 0.55);
+  color: #ff5c66;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+html body .tv1-hero-slide-title {
+  font-size: 38px;
+  line-height: 1.22;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+}
+
+html body .tv1-hero-slide-desc {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #cfcfd6;
+  margin: 0;
+  max-width: 540px;
+}
+
+html body .tv1-hero-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+html body .tv1-hero-slide-media {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  aspect-ratio: 16 / 9;
+  background: #101013;
+}
+
+html body .tv1-hero-slide-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+html body .tv1-hero-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+html body .tv1-hero-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html body .tv1-hero-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+html body .tv1-hero-dot.is-active {
+  width: 28px;
+  background: var(--cinema-red);
+  box-shadow: 0 0 12px var(--cinema-red);
+}
+
+html body .tv1-hero-arrows {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+html body .tv1-hero-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--cinema-surface);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+html body .tv1-hero-arrow:hover {
+  background: var(--cinema-red);
+  border-color: var(--cinema-red);
+  box-shadow: 0 0 14px var(--cinema-glow);
+}
+
+/* ==========================================================================
+   2. QUICK BOOKING STRIP & SYSTEM HIGHLIGHTS
+========================================================================== */
+
+html body .tv1-quick-strip {
+  margin-top: -22px;
+  position: relative;
+  z-index: 5;
+}
+
+html body .tv1-quick-strip-inner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--cinema-surface);
+  border: 1px solid rgba(229, 9, 20, 0.38);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+}
+
+html body .tv1-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cinema-surface-raised);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  color: #ffffff;
+  transition: all 180ms ease;
+}
+
+html body .tv1-quick-card:hover {
+  border-color: var(--cinema-red);
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px var(--cinema-glow);
+}
+
+html body .tv1-quick-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 10px;
+  background: rgba(229, 9, 20, 0.16);
+  border: 1px solid rgba(229, 9, 20, 0.45);
+  color: #ff5c66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+html body .tv1-quick-card strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+html body .tv1-quick-card span {
+  display: block;
+  font-size: 12px;
+  color: var(--cinema-muted);
+}
+
+/* ==========================================================================
+   3. SECTION HEADERS & MOVIE GRIDS (INTEGRATED WITH TV2 API)
+========================================================================== */
+
+html body .tv1-section {
+  margin-top: 52px;
+}
+
+html body .tv1-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--cinema-border);
+}
+
+html body .tv1-section-kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ff4d58;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+html body .tv1-section-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+html body .tv1-section-title::before {
+  content: "";
+  width: 5px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--cinema-red);
+  box-shadow: 0 0 12px var(--cinema-red);
+}
+
+html body .tv1-view-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(229, 9, 20, 0.12);
+  border: 1px solid rgba(229, 9, 20, 0.45);
+  color: #ff5c66;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 180ms ease;
+}
+
+html body .tv1-view-all-link:hover {
+  background: var(--cinema-red);
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--cinema-glow);
+}
+
+/* Movie Cards Grid */
+html body .tv1-movie-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+html body .tv1-home-movie-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--cinema-surface);
+  border: 1px solid var(--cinema-border);
+  overflow: hidden;
+  transition: all 200ms ease;
+}
+
+html body .tv1-home-movie-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--cinema-red);
+  box-shadow: 0 14px 34px rgba(229, 9, 20, 0.2);
+}
+
+html body .tv1-home-movie-poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background: #0d0d10;
+  overflow: hidden;
+  display: block;
+}
+
+html body .tv1-home-movie-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms ease;
+}
+
+html body .tv1-home-movie-card:hover .tv1-home-movie-poster img {
+  transform: scale(1.05);
+}
+
+html body .tv1-home-movie-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1d0c10, #111115);
+  color: #ff5c66;
+  font-size: 42px;
+  font-weight: 800;
+}
+
+html body .tv1-age-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--cinema-red);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+html body .tv1-home-movie-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+
+html body .tv1-home-movie-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 44px;
+}
+
+html body .tv1-home-movie-title:hover {
+  color: #ff4d58;
+}
+
+html body .tv1-home-movie-meta {
+  font-size: 12.5px;
+  color: var(--cinema-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html body .tv1-home-movie-actions {
+  margin-top: auto;
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+html body .tv1-movie-btn-detail,
+html body .tv1-movie-btn-book {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 160ms ease;
+}
+
+html body .tv1-movie-btn-detail {
+  background: var(--cinema-surface-raised);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4f4f5;
+}
+
+html body .tv1-movie-btn-detail:hover {
+  border-color: var(--cinema-red);
+  color: #ffffff;
+}
+
+html body .tv1-movie-btn-book {
+  background: linear-gradient(135deg, #ff2a37, #b80a16);
+  border: 1px solid #ff4d58;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(229, 9, 20, 0.35);
+}
+
+html body .tv1-movie-btn-book:hover {
+  background: linear-gradient(135deg, #ff424e, #d40e1c);
+}
+
+/* Skeleton Loader */
+@keyframes tv1Pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+html body .tv1-skeleton-box {
+  background: #1d1d22;
+  border-radius: 10px;
+  animation: tv1Pulse 1.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   4. PROMOTIONS & NEWS CARDS
+========================================================================== */
+
+html body .tv1-content-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+html body .tv1-content-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--cinema-surface);
+  border: 1px solid var(--cinema-border);
+  overflow: hidden;
+  transition: all 200ms ease;
+}
+
+html body .tv1-content-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(229, 9, 20, 0.55);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+}
+
+html body .tv1-content-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0f0f12;
+  overflow: hidden;
+}
+
+html body .tv1-content-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+html body .tv1-content-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(8, 8, 10, 0.84);
+  border: 1px solid rgba(229, 9, 20, 0.55);
+  color: #ff6b74;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+html body .tv1-content-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 10px;
+}
+
+html body .tv1-content-date {
+  font-size: 12px;
+  color: var(--cinema-muted);
+}
+
+html body .tv1-content-title {
+  font-size: 18px;
+  line-height: 1.38;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+html body .tv1-content-summary {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cinema-muted);
+  margin: 0;
+  flex: 1;
+}
+
+/* ==========================================================================
+   5. PAGE HERO BANNER (FOR PROMOTIONS, NEWS, ABOUT, CONTACT, FAQ)
+========================================================================== */
+
+html body .tv1-subpage-hero {
+  padding: 44px 0 36px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(229, 9, 20, 0.2), transparent 50%),
+    linear-gradient(180deg, #12080a 0%, #080808 100%);
+  border-bottom: 1px solid var(--cinema-border);
+  margin-bottom: 36px;
+}
+
+html body .tv1-subpage-title {
+  font-size: 34px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 8px 0 10px;
+}
+
+html body .tv1-subpage-desc {
+  font-size: 15.5px;
+  color: var(--cinema-muted);
+  max-width: 680px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   6. FAQ ACCORDION & CONTACT / ABOUT LAYOUTS
+========================================================================== */
+
+html body .tv1-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html body .tv1-faq-item {
+  border-radius: 14px;
+  background: var(--cinema-surface);
+  border: 1px solid var(--cinema-border);
+  overflow: hidden;
+  transition: border-color 180ms ease;
+}
+
+html body .tv1-faq-item.is-open {
+  border-color: rgba(229, 9, 20, 0.6);
+  box-shadow: 0 0 20px rgba(229, 9, 20, 0.12);
+}
+
+html body .tv1-faq-question {
+  width: 100%;
+  padding: 18px 22px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+html body .tv1-faq-answer {
+  padding: 0 22px 20px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #cfcfd6;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 14px;
+}
+
+html body .tv1-two-col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 28px;
+  align-items: start;
+}
+
+html body .tv1-textarea {
+  width: 100%;
+  min-height: 130px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 15px;
+  resize: vertical;
+}
+
+html body .tv1-textarea:focus {
+  border-color: var(--cinema-red);
+  box-shadow: 0 0 14px rgba(229, 9, 20, 0.25);
+}
+
+/* ==========================================================================
+   7. HEADER SEARCH DROPDOWN (TV1 + TV2 INTEGRATION)
+========================================================================== */
+
+html body .header-search {
+  position: relative;
+  overflow: visible;
+}
+
+html body .header-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 310px;
+  max-height: 380px;
+  overflow-y: auto;
+  background: #141417;
+  border: 1px solid rgba(229, 9, 20, 0.5);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+  z-index: 999;
+  padding: 8px;
+}
+
+html body .header-search-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: #ffffff;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+html body .header-search-item:hover {
+  background: rgba(229, 9, 20, 0.16);
+}
+
+html body .header-search-thumb {
+  width: 38px;
+  height: 54px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #222;
+  flex-shrink: 0;
+}
+
+html body .header-search-meta strong {
+  display: block;
+  font-size: 13.5px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+html body .header-search-meta span {
+  font-size: 11.5px;
+  color: #a1a1aa;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  html body .tv1-hero-slide-card {
+    grid-template-columns: 1fr;
+    padding: 28px 24px;
+  }
+
+  html body .tv1-quick-strip-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html body .tv1-movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html body .tv1-content-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html body .tv1-two-col-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  html body .tv1-hero-slide-title {
+    font-size: 26px;
+  }
+
+  html body .tv1-quick-strip-inner,
+  html body .tv1-movie-grid,
+  html body .tv1-content-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}

@@ -20,8 +20,18 @@ export const updateUserStatus = async (userId, status) => {
 };
 
 /**
+ * Đổi vai trò tài khoản người dùng (Admin)
+ * @param {string} userId
+ * @param {"user" | "staff" | "admin"} role
+ */
+export const updateUserRole = async (userId, role) => {
+  const response = await api.put(`/users/${userId}/role`, { role });
+  return response.data;
+};
+
+/**
  * Cập nhật hồ sơ cá nhân của người dùng đang đăng nhập
- * @param {{ fullName: string, phone?: string }} profileData
+ * @param {{ fullName?: string, phone?: string, avatar?: string }} profileData
  */
 export const updateMyProfile = async (profileData) => {
   const response = await api.put("/users/me", profileData);
@@ -40,9 +50,9 @@ export const changeMyPassword = async (passwordData) => {
 const userService = {
   getUsers,
   updateUserStatus,
+  updateUserRole,
   updateMyProfile,
   changeMyPassword,
 };
 
 export default userService;
-

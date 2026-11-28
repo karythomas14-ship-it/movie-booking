@@ -86,6 +86,28 @@ function AdminLayout() {
                 <span className="admin-menu-icon">🏷️</span>
                 <span>Quản lý mã giảm giá</span>
               </NavLink>
+
+              <p className="admin-menu-title">NỘI DUNG</p>
+              <NavLink to="/admin/banners" className="admin-menu-link">
+                <span className="admin-menu-icon">🖼️</span>
+                <span>Quản lý banner</span>
+              </NavLink>
+              <NavLink to="/admin/promotions" className="admin-menu-link">
+                <span className="admin-menu-icon">🎁</span>
+                <span>Quản lý khuyến mãi</span>
+              </NavLink>
+              <NavLink to="/admin/news" className="admin-menu-link">
+                <span className="admin-menu-icon">📰</span>
+                <span>Quản lý tin tức</span>
+              </NavLink>
+              <NavLink to="/admin/contacts" className="admin-menu-link">
+                <span className="admin-menu-icon">✉️</span>
+                <span>Quản lý liên hệ</span>
+              </NavLink>
+              <NavLink to="/admin/faqs" className="admin-menu-link">
+                <span className="admin-menu-icon">❓</span>
+                <span>Quản lý FAQ</span>
+              </NavLink>
             </>
           )}
 

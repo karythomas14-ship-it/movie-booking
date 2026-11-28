@@ -1,5 +1,8 @@
 const mongoose = require("mongoose");
 const User = require("../models/User");
+const { normalizeVietnamPhone } = require("./authController");
+
+const VALID_ROLES = ["user", "staff", "admin"];
 
 const formatUserResponse = (user) => ({
   _id: user._id,
@@ -7,29 +10,42 @@ const formatUserResponse = (user) => ({
   fullName: user.fullName,
   email: user.email,
   phone: user.phone || "",
+  avatar: user.avatar || "",
   role: user.role,
   status: user.status,
+  points: Math.max(0, Number(user.points) || 0),
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
 });
 
 const isValidPhone = (phone) => {
   if (!phone) return true;
-  const cleaned = String(phone).trim();
-  return /^(0|\+84|\+?[1-9]\d{0,2})?[0-9]{8,12}$/.test(cleaned);
+  const normalized = normalizeVietnamPhone(phone);
+  return /^(0|\+?[1-9]\d{0,2})?[0-9]{8,12}$/.test(normalized);
 };
 
 /**
- * @desc    Cập nhật hồ sơ cá nhân (chỉ cho phép fullName và phone)
+ * @desc    Cập nhật hồ sơ cá nhân (chỉ cho phép fullName, phone, avatar; chặn trùng số điện thoại)
  * @route   PUT /api/users/me
- * @access  Private (User/Admin)
+ * @access  Private (User/Staff/Admin)
  */
 const updateProfile = async (req, res) => {
   try {
     const body = req.body || {};
 
     // Kiểm tra và từ chối nếu client cố tình gửi các trường nhạy cảm
-    const forbiddenFields = ["role", "status", "password", "_id", "id", "email"];
+    const forbiddenFields = [
+      "role",
+      "status",
+      "password",
+      "_id",
+      "id",
+      "email",
+      "points",
+      "rewardedBookingIds",
+      "resetPasswordToken",
+      "resetPasswordExpires",
+    ];
     const attemptedForbidden = forbiddenFields.filter((field) =>
       Object.prototype.hasOwnProperty.call(body, field)
     );
@@ -41,7 +57,7 @@ const updateProfile = async (req, res) => {
       });
     }
 
-    const { fullName, phone } = body;
+    const { fullName, phone, avatar } = body;
 
     const user = await User.findById(req.user._id);
     if (!user) {
@@ -63,14 +79,41 @@ const updateProfile = async (req, res) => {
     }
 
     if (phone !== undefined) {
-      const trimmedPhone = String(phone).trim();
-      if (trimmedPhone && !isValidPhone(trimmedPhone)) {
+      const rawPhone = String(phone).trim();
+      if (rawPhone && !isValidPhone(rawPhone)) {
         return res.status(400).json({
           success: false,
           message: "Số điện thoại không hợp lệ (gồm 9-12 chữ số)",
         });
       }
-      user.phone = trimmedPhone;
+
+      const normalizedPhone = normalizeVietnamPhone(rawPhone);
+      if (normalizedPhone) {
+        const duplicatePhoneUser = await User.findOne({
+          phone: { $in: [normalizedPhone, rawPhone] },
+          _id: { $ne: user._id },
+        });
+        if (duplicatePhoneUser) {
+          return res.status(409).json({
+            success: false,
+            message:
+              "Số điện thoại này đã được liên kết với một tài khoản khác.",
+          });
+        }
+      }
+      user.phone = normalizedPhone;
+    }
+
+    if (avatar !== undefined) {
+      const avatarStr = String(avatar).trim();
+      // Giới hạn kích thước chuỗi ảnh base64 / URL tối đa ~1.5MB
+      if (avatarStr.length > 1500000) {
+        return res.status(400).json({
+          success: false,
+          message: "Kích thước ảnh đại diện quá lớn",
+        });
+      }
+      user.avatar = avatarStr;
     }
 
     await user.save();
@@ -83,6 +126,13 @@ const updateProfile = async (req, res) => {
       },
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Số điện thoại này đã được liên kết với một tài khoản khác.",
+      });
+    }
+
     if (error.name === "ValidationError") {
       const messages = Object.values(error.errors).map((val) => val.message);
       return res.status(400).json({
@@ -101,7 +151,7 @@ const updateProfile = async (req, res) => {
 /**
  * @desc    Đổi mật khẩu người dùng
  * @route   PUT /api/users/change-password
- * @access  Private (User/Admin)
+ * @access  Private (User/Staff/Admin)
  */
 const changePassword = async (req, res) => {
   try {
@@ -161,6 +211,7 @@ const changePassword = async (req, res) => {
     }
 
     user.password = newPassword;
+    user.passwordChangedAt = new Date();
     await user.save();
 
     return res.status(200).json({
@@ -195,7 +246,7 @@ const getUsers = async (req, res) => {
 
     const query = {};
 
-    // Tìm kiếm theo họ tên hoặc email (escape ký tự regex đặc biệt để chống ReDoS)
+    // Tìm kiếm theo họ tên, email hoặc số điện thoại (escape ký tự regex đặc biệt để chống ReDoS)
     if (search && String(search).trim()) {
       const escapedSearch = String(search)
         .trim()
@@ -207,8 +258,8 @@ const getUsers = async (req, res) => {
       ];
     }
 
-    // Lọc theo role
-    if (role && ["user", "admin"].includes(String(role).toLowerCase())) {
+    // Lọc theo role (user, staff, admin)
+    if (role && VALID_ROLES.includes(String(role).toLowerCase())) {
       query.role = String(role).toLowerCase();
     }
 
@@ -222,11 +273,25 @@ const getUsers = async (req, res) => {
     const skip = (pageNum - 1) * limitNum;
 
     // Xác định trường sắp xếp hợp lệ
-    const allowedSortFields = ["createdAt", "fullName", "email", "role", "status"];
+    const allowedSortFields = [
+      "createdAt",
+      "fullName",
+      "email",
+      "role",
+      "status",
+      "points",
+    ];
     const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
     const order = String(sortOrder).toLowerCase() === "asc" ? 1 : -1;
 
-    const [users, total, activeCount, blockedCount, adminCount] = await Promise.all([
+    const [
+      users,
+      total,
+      activeCount,
+      blockedCount,
+      adminCount,
+      staffCount,
+    ] = await Promise.all([
       User.find(query)
         .select("-password")
         .sort({ [sortField]: order })
@@ -236,15 +301,18 @@ const getUsers = async (req, res) => {
       User.countDocuments({ status: "active" }),
       User.countDocuments({ status: "blocked" }),
       User.countDocuments({ role: "admin" }),
+      User.countDocuments({ role: "staff" }),
     ]);
 
     const totalPages = Math.max(1, Math.ceil(total / limitNum));
+    const formattedUsers = users.map(formatUserResponse);
 
     return res.status(200).json({
       success: true,
       message: "Lấy danh sách người dùng thành công",
       data: {
-        users: users.map(formatUserResponse),
+        users: formattedUsers,
+        items: formattedUsers,
         pagination: {
           total,
           page: pageNum,
@@ -256,6 +324,7 @@ const getUsers = async (req, res) => {
           activeCount,
           blockedCount,
           adminCount,
+          staffCount,
         },
       },
     });
@@ -277,7 +346,6 @@ const updateUserStatus = async (req, res) => {
     const { id } = req.params;
     const { status } = req.body || {};
 
-    // 1. Kiểm tra ObjectId hợp lệ
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
@@ -285,19 +353,19 @@ const updateUserStatus = async (req, res) => {
       });
     }
 
-    // 2. Kiểm tra giá trị status hợp lệ
     if (!status || !["active", "blocked"].includes(status)) {
       return res.status(400).json({
         success: false,
-        message: "Trạng thái không hợp lệ. Chỉ chấp nhận 'active' hoặc 'blocked'.",
+        message:
+          "Trạng thái không hợp lệ. Chỉ chấp nhận 'active' hoặc 'blocked'.",
       });
     }
 
-    // 3. Không cho phép Admin tự khóa chính mình
     if (String(req.user._id) === String(id)) {
       return res.status(400).json({
         success: false,
-        message: "Bạn không thể tự thay đổi trạng thái khóa của chính tài khoản đang đăng nhập",
+        message:
+          "Bạn không thể tự thay đổi trạng thái khóa của chính tài khoản đang đăng nhập",
       });
     }
 
@@ -330,10 +398,93 @@ const updateUserStatus = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Đổi vai trò tài khoản người dùng (user / staff / admin)
+ * @route   PUT /api/users/:id/role
+ * @access  Private/Admin
+ */
+const updateUserRole = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { role } = req.body || {};
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "ID người dùng không hợp lệ",
+      });
+    }
+
+    const normalizedRole = role ? String(role).trim().toLowerCase() : "";
+    if (!VALID_ROLES.includes(normalizedRole)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Vai trò không hợp lệ. Chỉ chấp nhận 'user', 'staff' hoặc 'admin'.",
+      });
+    }
+
+    // Chặn Admin tự hạ quyền của chính mình
+    if (String(req.user._id) === String(id)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Bạn không thể tự thay đổi vai trò của chính tài khoản đang đăng nhập",
+      });
+    }
+
+    const targetUser = await User.findById(id).select("-password");
+    if (!targetUser) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy tài khoản người dùng",
+      });
+    }
+
+    // Bảo vệ không cho phép hạ quyền Admin hoạt động cuối cùng của hệ thống
+    if (targetUser.role === "admin" && normalizedRole !== "admin") {
+      const otherActiveAdmins = await User.countDocuments({
+        role: "admin",
+        status: "active",
+        _id: { $ne: targetUser._id },
+      });
+      if (otherActiveAdmins === 0) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Không thể hạ quyền Quản trị viên hoạt động cuối cùng của hệ thống",
+        });
+      }
+    }
+
+    const roleLabels = {
+      user: "Thành viên (User)",
+      staff: "Nhân viên (Staff)",
+      admin: "Quản trị viên (Admin)",
+    };
+
+    targetUser.role = normalizedRole;
+    await targetUser.save();
+
+    return res.status(200).json({
+      success: true,
+      message: `Đã chuyển vai trò của ${targetUser.email} thành ${roleLabels[normalizedRole]}`,
+      data: {
+        user: formatUserResponse(targetUser),
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Lỗi máy chủ khi cập nhật vai trò người dùng",
+    });
+  }
+};
+
 module.exports = {
   updateProfile,
   changePassword,
   getUsers,
   updateUserStatus,
+  updateUserRole,
 };
-

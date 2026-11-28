@@ -32,11 +32,15 @@ const userSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    avatar: {
+      type: String,
+      default: "",
+    },
     role: {
       type: String,
       enum: {
-        values: ["user", "admin"],
-        message: "Vai trò không hợp lệ",
+        values: ["user", "staff", "admin"],
+        message: "Vai trò không hợp lệ (chỉ chấp nhận user, staff, admin)",
       },
       default: "user",
     },
@@ -47,6 +51,30 @@ const userSchema = new mongoose.Schema(
         message: "Trạng thái không hợp lệ",
       },
       default: "active",
+    },
+    points: {
+      type: Number,
+      default: 0,
+      min: [0, "Điểm thành viên không được nhỏ hơn 0"],
+    },
+    rewardedBookingIds: {
+      type: [String],
+      default: [],
+      select: false,
+    },
+    resetPasswordToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    passwordChangedAt: {
+      type: Date,
+      default: null,
     },
   },
   {
@@ -69,10 +97,13 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
   return bcrypt.compare(enteredPassword, this.password);
 };
 
-// Bảo đảm không bao giờ trả về password hash trong JSON / Object
+// Bảo đảm không bao giờ trả về password hash hoặc token reset trong JSON / Object
 userSchema.methods.toJSON = function () {
   const userObject = this.toObject();
   delete userObject.password;
+  delete userObject.resetPasswordToken;
+  delete userObject.resetPasswordExpires;
+  delete userObject.rewardedBookingIds;
   delete userObject.__v;
   return userObject;
 };

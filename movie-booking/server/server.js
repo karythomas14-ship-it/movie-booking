@@ -14,7 +14,7 @@ connectDB();
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL || true }));
-app.use(express.json());
+app.use(express.json({ limit: "2mb" })); // TV1: hỗ trợ ảnh đại diện base64
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.get("/", (req, res) => {
@@ -27,6 +27,20 @@ app.use("/api/movies", require("./routes/movieRoutes"));
 app.use("/api/cinemas", require("./routes/cinemaRoutes"));
 app.use("/api/reviews", require("./routes/reviewRoutes"));
 app.use("/api/upload", require("./routes/uploadRoutes"));
+// ----- TV1 -----
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Movie Booking API is healthy",
+    data: { uptime: Math.floor(process.uptime()), timestamp: new Date().toISOString() },
+  });
+});
+app.use("/api/uploads", require("./routes/adminImageUploadRoutes")); // upload ảnh Banner/Khuyến mãi/Tin tức
+app.use("/api/banners", require("./routes/bannerRoutes"));
+app.use("/api/promotions", require("./routes/promotionRoutes"));
+app.use("/api/news", require("./routes/newsRoutes"));
+app.use("/api/contacts", require("./routes/contactRoutes"));
+app.use("/api/faqs", require("./routes/faqRoutes"));
 const roomRoutes = require("./routes/roomRoutes");
 app.use("/api/cinemas", roomRoutes.cinemaRoomsRouter);
 app.use("/api/rooms", roomRoutes);

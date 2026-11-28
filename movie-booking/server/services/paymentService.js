@@ -17,7 +17,7 @@ const awardPoints = async (booking) => {
   const points = calculatePoints(booking.totalAmount);
   if (points <= 0) return 0;
   try {
-    await addPoints(booking.userId, points);
+    await addPoints(booking.userId, points, { bookingId: booking._id });
     await Booking.updateOne({ _id: booking._id }, { $set: { pointsEarned: points } });
     return points;
   } catch (error) {

@@ -1,0 +1,496 @@
+/* ==========================================================================
+   TV1 PROFILE PAGE STYLES
+   Bố cục tài khoản khách hàng 2 cột theo phong cách Black & Red Neon Cinema:
+   - Cột trái (Sidebar): Thông tin thành viên, Avatar, Hạng thẻ M'Friends,
+     Menu điều hướng nhanh, Đăng xuất
+   - Cột phải (Content): Tiêu đề "Thông tin khách hàng" + 2 Card xếp dọc:
+     1) Thông tin cá nhân (Grid 2 cột + Lưu thông tin)
+     2) Đổi mật khẩu (Đổi mật khẩu bảo mật)
+========================================================================== */
+
+html body .tv1-cinema-page.tv1-profile-page {
+  align-items: flex-start;
+  padding: 42px 20px;
+}
+
+html body .tv1-account-layout {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 30px;
+  align-items: start;
+  animation: tv1NeonFadeUp 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   LEFT SIDEBAR
+========================================================================== */
+
+html body .tv1-account-sidebar {
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 31, 45, 0.24), transparent 55%),
+    linear-gradient(180deg, #161012 0%, #101013 100%);
+  border: 1px solid rgba(255, 31, 45, 0.42);
+  box-shadow:
+    0 0 24px rgba(255, 31, 45, 0.18),
+    0 18px 40px rgba(0, 0, 0, 0.65);
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+html body .tv1-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+html body .tv1-sidebar-avatar {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff1f2d 0%, #8a0610 100%);
+  border: 2px solid #ff5c66;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px rgba(255, 31, 45, 0.45);
+  overflow: hidden;
+  position: relative;
+}
+
+html body .tv1-sidebar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+html body .tv1-change-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #ff5c66;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+html body .tv1-change-avatar-btn:hover:not(:disabled) {
+  color: #ff8088;
+}
+
+html body .tv1-sidebar-user-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+html body .tv1-sidebar-name {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+
+html body .tv1-sidebar-email {
+  display: block;
+  font-size: 12.5px;
+  color: var(--tv1-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hạng thẻ thành viên & Thanh tiến trình */
+html body .tv1-member-tier-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html body .tv1-tier-ribbon {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ff1f2d 0%, #b80a16 100%);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 0 16px rgba(255, 31, 45, 0.35);
+}
+
+html body .tv1-tier-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--tv1-text-soft);
+}
+
+html body .tv1-tier-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #1f1f24;
+  overflow: hidden;
+}
+
+html body .tv1-tier-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff1f2d, #ff6b74);
+  box-shadow: 0 0 10px rgba(255, 31, 45, 0.6);
+  transition: width 300ms ease;
+}
+
+html body .tv1-tier-next-hint {
+  font-size: 11.5px;
+  color: var(--tv1-text-muted);
+  text-align: center;
+}
+
+/* Membership Points Card */
+html body .tv1-points-card {
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 18%, rgba(255, 31, 45, 0.24), transparent 50%),
+    linear-gradient(135deg, #171012 0%, #111114 100%);
+  border: 1px solid rgba(255, 31, 45, 0.45);
+  box-shadow:
+    0 0 24px rgba(255, 31, 45, 0.14),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+html body .tv1-points-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ff5c66;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+html body .tv1-points-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+html body .tv1-points-number {
+  font-size: 36px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+  text-shadow: 0 0 18px rgba(255, 31, 45, 0.4);
+}
+
+html body .tv1-points-unit {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tv1-text-soft);
+}
+
+html body .tv1-points-tier-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 31, 45, 0.18);
+  border: 1px solid rgba(255, 31, 45, 0.55);
+  color: #ff7a82;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html body .tv1-points-desc {
+  font-size: 13.5px;
+  color: var(--tv1-text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+html body .tv1-points-progress-box {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html body .tv1-points-progress-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--tv1-text-soft);
+}
+
+html body .tv1-points-progress-labels strong {
+  color: #ffffff;
+}
+
+html body .tv1-points-rule-note {
+  font-size: 12px;
+  color: var(--tv1-text-muted);
+}
+
+html body .tv1-badge-staff {
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  color: #60a5fa;
+}
+
+/* Menu điều hướng dọc trong Sidebar */
+html body .tv1-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html body .tv1-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  color: var(--tv1-text-soft);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+html body .tv1-sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+html body .tv1-sidebar-link.is-active {
+  background: rgba(255, 31, 45, 0.14);
+  border-left-color: var(--tv1-primary);
+  color: #ff4d58;
+  font-weight: 600;
+}
+
+html body .tv1-sidebar-footer {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html body .tv1-sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(255, 31, 45, 0.08);
+  border: 1px solid rgba(255, 31, 45, 0.3);
+  color: #ff5c66;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+html body .tv1-sidebar-logout:hover {
+  background: var(--tv1-primary);
+  border-color: var(--tv1-primary);
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--tv1-primary-glow);
+}
+
+/* ==========================================================================
+   RIGHT CONTENT AREA (THÔNG TIN KHÁCH HÀNG & ĐỔI MẬT KHẨU)
+========================================================================== */
+
+html body .tv1-account-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+html body .tv1-account-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+
+html body .tv1-account-page-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+html body .tv1-account-page-title::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--tv1-primary);
+  box-shadow: 0 0 12px var(--tv1-primary);
+}
+
+html body .tv1-account-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Badges */
+html body .tv1-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html body .tv1-badge-admin {
+  background: rgba(255, 31, 45, 0.16);
+  border: 1px solid rgba(255, 31, 45, 0.55);
+  color: #ff5c66;
+  box-shadow: 0 0 12px rgba(255, 31, 45, 0.2);
+}
+
+html body .tv1-badge-user {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #d4d4d8;
+}
+
+html body .tv1-badge-active {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #4ade80;
+}
+
+html body .tv1-badge-blocked {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #f87171;
+}
+
+/* Stacked Content Cards */
+html body .tv1-account-card {
+  border-radius: 16px;
+  background: var(--tv1-surface);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  padding: 28px 30px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+html body .tv1-account-card:hover {
+  border-color: rgba(255, 31, 45, 0.35);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 20px rgba(255, 31, 45, 0.08);
+}
+
+html body .tv1-account-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html body .tv1-account-card-header h2 {
+  font-size: 21px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+html body .tv1-account-card-header span {
+  font-size: 13px;
+  color: var(--tv1-text-muted);
+}
+
+/* Grid 2 cột bên trong Card Thông tin cá nhân */
+html body .tv1-profile-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 22px;
+  margin-bottom: 22px;
+}
+
+html body .tv1-account-actions-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 4px;
+}
+
+/* Responsive Profile Layout */
+@media (max-width: 960px) {
+  html body .tv1-account-layout {
+    grid-template-columns: 1fr;
+  }
+
+  html body .tv1-points-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  html body .tv1-profile-grid-2col {
+    grid-template-columns: 1fr;
+  }
+
+  html body .tv1-account-card {
+    padding: 22px 18px;
+  }
+}
