@@ -1,5 +1,5 @@
 /* =====================================================
-   TV3 - Style cho Suất chiếu, Sơ đồ ghế, Quản lý phòng/suất
+   TV3 - Style cho Lịch chiếu, Sơ đồ ghế, Quản lý phòng / suất chiếu / bảng giá
    Dùng biến màu trong global.css. Mọi class bắt đầu bằng "tv3-".
 ===================================================== */
 
@@ -28,6 +28,7 @@
 .tv3-filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -41,7 +42,7 @@
   border-radius: var(--radius);
 }
 
-/* ---------- Dải chọn ngày ---------- */
+/* ---------- Dải chọn ngày (kiểu CineStar) ---------- */
 .tv3-date-strip {
   display: flex;
   gap: 10px;
@@ -51,57 +52,109 @@
 }
 .tv3-date {
   flex: 0 0 auto;
-  min-width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 74px;
   padding: 8px 10px;
-  text-align: center;
   color: var(--text-secondary);
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   transition: var(--transition);
 }
-.tv3-date strong { display: block; font-size: 18px; color: var(--text-primary); }
+.tv3-date small { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.tv3-date strong { font-size: 24px; line-height: 1.1; color: var(--text-primary); }
+.tv3-date span { font-size: 12px; }
 .tv3-date:hover { border-color: var(--primary); }
 .tv3-date.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.tv3-date.active strong { color: #fff; }
 
-/* ---------- Danh sách suất chiếu theo phim ---------- */
-.tv3-movie-block {
+/* ---------- Thẻ phim + giờ chiếu ---------- */
+.tv3-movie-card {
   display: flex;
   gap: 20px;
   padding: 18px;
   margin-bottom: 18px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 14px;
 }
 .tv3-movie-poster {
-  flex: 0 0 110px;
-  height: 160px;
+  flex: 0 0 120px;
+  height: 175px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #222;
 }
+.tv3-poster-empty { display: flex; align-items: center; justify-content: center; font-size: 36px; }
 .tv3-movie-body { flex: 1; min-width: 0; }
-.tv3-movie-body h3 { margin-bottom: 4px; }
-.tv3-movie-meta { margin-bottom: 12px; color: var(--text-secondary); font-size: 13px; }
-.tv3-cinema-group { margin-top: 12px; }
-.tv3-cinema-group h4 { margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); }
+.tv3-movie-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tv3-movie-title h3 { margin: 0; font-size: 20px; }
+.tv3-age {
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #e07b00;
+  border-radius: 4px;
+}
+.tv3-movie-meta { margin: 6px 0 4px; color: var(--text-secondary); font-size: 13px; }
+
+.tv3-cinema-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.tv3-cinema-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.tv3-cinema-head h4 { margin: 0; font-size: 15px; }
+.tv3-cinema-head span { font-size: 12px; color: var(--text-muted); }
+
+.tv3-format-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.tv3-format-tag {
+  flex: 0 0 auto;
+  min-width: 52px;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
 .tv3-time-list { display: flex; flex-wrap: wrap; gap: 10px; }
-.tv3-time-btn {
-  padding: 8px 14px;
+
+/* Nút giờ chiếu: xanh = còn nhiều, cam = sắp hết, xám = hết vé / đã chiếu */
+.tv3-pill {
+  min-width: 92px;
+  padding: 7px 12px;
   text-align: center;
   color: var(--text-primary);
   background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid #3f9b55;
+  border-radius: 10px;
   transition: var(--transition);
 }
-.tv3-time-btn strong { display: block; }
-.tv3-time-btn small { color: var(--text-secondary); }
-.tv3-time-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-dark); }
-.tv3-time-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.tv3-pill strong { display: block; font-size: 16px; }
+.tv3-pill small { font-size: 11px; color: var(--text-secondary); }
+.tv3-pill.low { border-color: #e0912b; }
+.tv3-pill.full { border-color: #444; color: var(--text-muted); }
+.tv3-pill:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); transform: translateY(-2px); }
+.tv3-pill:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* ---------- Sơ đồ ghế ---------- */
+.tv3-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.tv3-dot.ok { background: #3f9b55; }
+.tv3-dot.low { background: #e0912b; }
+.tv3-dot.full { background: #555; }
+
+/* ---------- Trang sơ đồ ghế ---------- */
+.tv3-seat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tv3-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.tv3-live i { width: 8px; height: 8px; border-radius: 50%; background: #777; }
+.tv3-live.on { color: #7ddc84; }
+.tv3-live.on i { background: #3ddc5a; box-shadow: 0 0 0 0 rgba(61, 220, 90, 0.7); animation: tv3-ping 1.6s infinite; }
+@keyframes tv3-ping {
+  70% { box-shadow: 0 0 0 7px rgba(61, 220, 90, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(61, 220, 90, 0); }
+}
+
 .tv3-seat-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -113,9 +166,9 @@
   padding: 20px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 14px;
 }
-.tv3-summary { position: sticky; top: 90px; }
+.tv3-summary { position: static; }
 .tv3-summary h3 { margin-bottom: 4px; }
 .tv3-summary-row { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; }
 .tv3-summary-total {
@@ -126,47 +179,133 @@
 }
 .tv3-summary-total strong { color: var(--primary); }
 
-.tv3-screen {
-  height: 10px;
-  margin: 0 auto 28px;
-  max-width: 80%;
-  background: linear-gradient(180deg, #ddd, transparent);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  box-shadow: 0 -10px 30px rgba(255, 255, 255, 0.25);
+/* Đồng hồ đếm ngược giữ ghế tạm */
+.tv3-hold {
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: rgba(224, 145, 43, 0.12);
+  border: 1px solid rgba(224, 145, 43, 0.5);
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+  font-size: 13px;
 }
-.tv3-screen-label { margin: -20px 0 24px; text-align: center; font-size: 12px; color: var(--text-muted); letter-spacing: 3px; }
+.tv3-hold strong { font-size: 22px; font-variant-numeric: tabular-nums; color: #f0b25a; }
+.tv3-hold-bar { grid-column: 1 / -1; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; }
+.tv3-hold-bar i { display: block; height: 100%; background: #e0912b; transition: width 1s linear; }
+.tv3-hold.low { background: rgba(229, 9, 20, 0.12); border-color: var(--primary); }
+.tv3-hold.low strong { color: #ff6b73; animation: tv3-blink 1s infinite; }
+.tv3-hold.low .tv3-hold-bar i { background: var(--primary); }
+@keyframes tv3-blink { 50% { opacity: 0.45; } }
+
+/* Màn hình cong */
+.tv3-screen {
+  height: 46px;
+  margin: 0 auto 6px;
+  max-width: 78%;
+  border-top: 4px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 85%);
+  box-shadow: 0 -14px 36px rgba(255, 255, 255, 0.18);
+}
+.tv3-screen-label { margin: 0 0 26px; text-align: center; font-size: 12px; color: var(--text-muted); letter-spacing: 4px; }
 
 .tv3-seat-scroll { overflow-x: auto; padding-bottom: 8px; }
-.tv3-seat-grid { display: flex; flex-direction: column; gap: 8px; align-items: center; min-width: max-content; }
-.tv3-seat-row { display: flex; align-items: center; gap: 6px; }
-.tv3-row-label { width: 22px; text-align: center; font-weight: bold; color: var(--text-muted); }
 
+.tv3-seat-grid {
+  --seat-w: 34px;
+  --seat-h: 32px;
+  --seat-gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--seat-gap);
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+}
+.tv3-seat-row { display: flex; align-items: center; gap: 10px; }
+.tv3-seat-cells { display: grid; grid-auto-rows: var(--seat-h); column-gap: var(--seat-gap); }
+.tv3-row-label { width: 20px; text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+/* Ghế: tựa lưng + đệm ngồi */
 .tv3-seat {
-  width: 32px;
-  height: 30px;
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  height: var(--seat-h);
   padding: 0;
   font-size: 11px;
-  color: var(--text-primary);
-  background: #2b2b2b;
-  border: 1px solid #444;
-  border-radius: 6px 6px 3px 3px;
-  transition: var(--transition);
+  font-weight: 600;
+  font-style: normal;
+  color: #d6d6d6;
+  background: linear-gradient(180deg, #4d4d4d, #343434);
+  border: 1px solid #5c5c5c;
+  border-radius: 10px 10px 5px 5px;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.28), 0 2px 0 #0b0b0b;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
-.tv3-seat.vip { border-color: #c9a227; color: #e6c34d; }
-.tv3-seat:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--primary); }
-.tv3-seat.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
-.tv3-seat.held { background: #6b4e12; border-color: #8a6a1c; color: #d9b25a; cursor: not-allowed; }
+.tv3-seat::before {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.tv3-seat.vip { background: linear-gradient(180deg, #dcb54c, #a47c1d); border-color: #efd06c; color: #2b2100; }
+.tv3-seat.couple { background: linear-gradient(180deg, #e2548d, #a52a60); border-color: #ff86b3; color: #fff; border-radius: 16px 16px 6px 6px; }
+
+.tv3-seat:hover:not(:disabled) { transform: translateY(-3px); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.28), 0 6px 10px rgba(0, 0, 0, 0.5); }
+.tv3-seat:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.tv3-seat.selected {
+  background: linear-gradient(180deg, #ff4552, #c1000d);
+  border-color: #ff9097;
+  color: #fff;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.25), 0 0 0 2px rgba(229, 9, 20, 0.35), 0 0 16px rgba(229, 9, 20, 0.65);
+}
+.tv3-seat.held { background: linear-gradient(180deg, #8a6417, #5d430d); border-color: #a77d22; color: #e2bd6a; cursor: not-allowed; }
+.tv3-seat.locked {
+  background: linear-gradient(180deg, #8a6417, #5d430d);
+  border-color: #e0912b;
+  color: #f3cf86;
+  cursor: not-allowed;
+  animation: tv3-pulse 1.1s ease-in-out infinite;
+}
+@keyframes tv3-pulse { 50% { opacity: 0.55; } }
 .tv3-seat.booked {
-  background: repeating-linear-gradient(45deg, #1a1a1a, #1a1a1a 4px, #222 4px, #222 8px);
-  border-color: #2a2a2a;
-  color: #555;
+  background: repeating-linear-gradient(45deg, #1b1b1b, #1b1b1b 4px, #232323 4px, #232323 8px);
+  border-color: #2b2b2b;
+  color: transparent;
+  box-shadow: none;
   cursor: not-allowed;
 }
-.tv3-seat.mini { width: 18px; height: 16px; font-size: 0; border-radius: 3px; }
+.tv3-seat.booked::before { display: none; }
+.tv3-seat.booked::after {
+  content: "✕";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #4a4a4a;
+}
 
-.tv3-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; font-size: 13px; color: var(--text-secondary); }
+.tv3-row-gap { width: 1px; }
+
+.tv3-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 24px; font-size: 13px; color: var(--text-secondary); }
 .tv3-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.tv3-legend .tv3-seat { width: 20px; height: 18px; cursor: default; }
+.tv3-legend-inline { margin: 0 0 0 auto; }
+.tv3-legend .tv3-legend-seat { width: 22px; height: 20px; cursor: default; box-shadow: none; }
+.tv3-legend .tv3-legend-seat.wide { width: 40px; }
+.tv3-legend .tv3-legend-seat::before,
+.tv3-legend .tv3-legend-seat::after { display: none; }
+.tv3-legend .tv3-legend-seat.locked { animation: none; }
 
 .tv3-chosen-seats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .tv3-chip {
@@ -176,6 +315,8 @@
   border: 1px solid var(--primary);
   border-radius: 999px;
 }
+.tv3-chip.vip { border-color: #d9b24a; }
+.tv3-chip.couple { border-color: #ff86b3; }
 
 /* ---------- Trang quản lý (Admin) ---------- */
 .tv3-admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -191,6 +332,17 @@
 .tv3-btn-danger { color: #ff8a8f; background: transparent; border: 1px solid var(--primary); border-radius: var(--radius); }
 .tv3-btn-danger:hover:not(:disabled) { background: var(--primary); color: #fff; }
 .tv3-btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.tv3-tabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.tv3-tab {
+  padding: 9px 18px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tv3-tab.active { color: var(--text-primary); border-bottom-color: var(--primary); }
 
 /* ---------- Modal form ---------- */
 .tv3-modal-backdrop {
@@ -212,6 +364,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
+.tv3-modal.wide { max-width: 980px; }
 .tv3-modal h2 { margin-bottom: 16px; }
 .tv3-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .tv3-form-grid .full { grid-column: 1 / -1; }
@@ -231,14 +384,102 @@
 .tv3-check { display: flex; align-items: center; gap: 8px; }
 .tv3-check input { width: auto; }
 .tv3-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-.tv3-preview { padding: 14px; background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
-.tv3-preview .tv3-seat-grid { gap: 4px; }
-.tv3-preview .tv3-seat-row { gap: 3px; }
+
+/* Chip bấm chọn (thứ trong tuần, giờ chiếu, phòng...) */
+.tv3-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tv3-chip-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.tv3-chip-btn.active { color: #fff; background: var(--primary-dark); border-color: var(--primary); }
+.tv3-time-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; font-size: 13px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 999px; }
+.tv3-time-chip button { width: 20px; height: 20px; padding: 0; line-height: 1; color: var(--text-secondary); background: transparent; border: 0; border-radius: 50%; }
+.tv3-time-chip button:hover { color: #fff; background: var(--primary); }
+.tv3-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tv3-inline input { width: auto; }
+
+.tv3-bulk-result { margin-top: 16px; padding: 12px 14px; background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; }
+.tv3-bulk-result ul { max-height: 160px; margin: 8px 0 0; padding-left: 18px; overflow-y: auto; color: var(--text-secondary); font-size: 13px; }
+.tv3-quote { margin-top: 6px; font-size: 13px; color: #7ddc84; }
+
+/* ---------- Trình dựng sơ đồ ghế (Admin) ---------- */
+.tv3-editor { display: flex; flex-direction: column; gap: 14px; }
+.tv3-editor-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.tv3-editor-bar .tv3-field { width: 90px; }
+.tv3-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tv3-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.tv3-tool.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.tv3-tool i { display: inline-block; width: 18px; height: 16px; border-radius: 5px 5px 3px 3px; border: 1px solid #5c5c5c; background: #444; }
+.tv3-tool i.vip { background: #c79f33; border-color: #efd06c; }
+.tv3-tool i.couple { width: 30px; background: #c63a76; border-color: #ff86b3; }
+.tv3-tool i.erase { background: transparent; border-style: dashed; }
+
+.tv3-editor-stage { padding: 14px; overflow: auto; background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius); user-select: none; }
+.tv3-editor-screen { margin: 0 auto 14px; max-width: 70%; height: 8px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(180deg, #ddd, transparent); }
+.tv3-editor-grid { display: flex; flex-direction: column; gap: 4px; width: max-content; margin: 0 auto; }
+.tv3-editor-row { display: flex; align-items: center; gap: 6px; }
+.tv3-editor-rowlabel { width: 22px; height: 26px; padding: 0; font-size: 12px; font-weight: 700; color: var(--text-muted); background: transparent; border: 0; border-radius: 4px; }
+.tv3-editor-rowlabel:hover { color: #fff; background: var(--primary-dark); }
+.tv3-editor-cells { display: grid; grid-auto-rows: 26px; gap: 4px; }
+.tv3-cell { padding: 0; font-size: 10px; color: transparent; background: transparent; border: 1px dashed #3a3a3a; border-radius: 5px; }
+.tv3-cell:hover { border-color: var(--primary); }
+.tv3-cell.s { background: #4a4a4a; border: 1px solid #666; color: #ddd; }
+.tv3-cell.v { background: #c79f33; border: 1px solid #efd06c; color: #2b2100; }
+.tv3-cell.c { background: #c63a76; border: 1px solid #ff86b3; color: #fff; }
+.tv3-editor-stats { font-size: 13px; color: var(--text-secondary); }
+
+/* ---------- Lịch tuần (Admin) ---------- */
+.tv3-cal-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.tv3-cal-toolbar select { padding: 8px 12px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.tv3-cal-title { min-width: 150px; text-align: center; font-weight: 700; }
+.tv3-cal-rooms { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; font-size: 12px; color: var(--text-secondary); }
+
+.tv3-cal { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.tv3-cal-inner { display: grid; grid-template-columns: 52px repeat(7, minmax(120px, 1fr)); min-width: 920px; }
+.tv3-cal-corner,
+.tv3-cal-dayhead { position: sticky; top: 0; z-index: 3; padding: 8px 4px; text-align: center; font-size: 13px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+.tv3-cal-dayhead.today { color: var(--primary); font-weight: 700; }
+.tv3-cal-axis { position: relative; border-right: 1px solid var(--border); }
+.tv3-cal-axis span { position: absolute; right: 6px; transform: translateY(-50%); font-size: 11px; color: var(--text-muted); }
+.tv3-cal-day { position: relative; border-right: 1px solid var(--border); background-image: linear-gradient(var(--border) 1px, transparent 1px); cursor: cell; }
+.tv3-cal-day.today { background-color: rgba(229, 9, 20, 0.04); }
+.tv3-cal-block {
+  position: absolute;
+  padding: 3px 5px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: left;
+  color: #fff;
+  border: 0;
+  border-left: 3px solid rgba(255, 255, 255, 0.7);
+  border-radius: 5px;
+  opacity: 0.95;
+}
+.tv3-cal-block:hover { opacity: 1; z-index: 2; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+.tv3-cal-block strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv3-cal-block.cancelled { opacity: 0.4; text-decoration: line-through; }
 
 @media (max-width: 900px) {
   .tv3-seat-page { grid-template-columns: 1fr; }
   .tv3-summary { position: static; }
-  .tv3-movie-block { flex-direction: column; }
+  .tv3-movie-card { flex-direction: column; }
+  .tv3-movie-poster { flex-basis: auto; width: 100%; max-width: 160px; }
   .tv3-form-grid { grid-template-columns: 1fr; }
+  .tv3-legend-inline { margin-left: 0; }
+  .tv3-seat-grid { --seat-w: 28px; --seat-h: 28px; --seat-gap: 4px; }
 }
- 

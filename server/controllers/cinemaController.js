@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Cinema = require('../models/Cinema');
 
 // Whitelist 5 trường nghiệp vụ — không cho phép _id
-const ALLOWED_FIELDS = ['name', 'address', 'city', 'phone', 'status'];
+const ALLOWED_FIELDS = ['name', 'address', 'city', 'phone', 'latitude', 'longitude', 'status'];
 
 const formatMongooseError = (err) => {
   if (err.name === 'ValidationError') {

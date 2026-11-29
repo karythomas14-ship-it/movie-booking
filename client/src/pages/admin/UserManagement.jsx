@@ -1,7 +1,31 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { getUsers, updateUserStatus } from "../../services/userService";
+import {
+  getUsers,
+  updateUserStatus,
+  updateUserRole,
+} from "../../services/userService";
 import "../../styles/tv1-theme.css";
+import "../../styles/tv1-profile.css";
+import "../../styles/tv1-admin.css";
+
+const ROLE_OPTIONS = [
+  { value: "user", label: "Thành viên (User)" },
+  { value: "staff", label: "Nhân viên (Staff)" },
+  { value: "admin", label: "Quản trị viên (Admin)" },
+];
+
+const getRoleBadgeClass = (role) => {
+  if (role === "admin") return "tv1-badge-admin";
+  if (role === "staff") return "tv1-badge-staff";
+  return "tv1-badge-user";
+};
+
+const getRoleDisplay = (role) => {
+  if (role === "admin") return "★ Quản trị viên";
+  if (role === "staff") return "🎫 Nhân viên";
+  return "Thành viên";
+};
 
 function UserManagement() {
   const { user: currentUser } = useAuth();
@@ -19,6 +43,7 @@ function UserManagement() {
     activeCount: 0,
     blockedCount: 0,
     adminCount: 0,
+    staffCount: 0,
   });
 
   // Bộ lọc & tìm kiếm
@@ -41,6 +66,14 @@ function UserManagement() {
     nextStatus: "",
   });
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
+  // Modal xác nhận đổi vai trò (user / staff / admin)
+  const [roleModal, setRoleModal] = useState({
+    open: false,
+    targetUser: null,
+    nextRole: "",
+  });
+  const [isUpdatingRole, setIsUpdatingRole] = useState(false);
 
   // Toast thông báo
   const [toast, setToast] = useState(null);
@@ -91,7 +124,10 @@ function UserManagement() {
         }));
       }
       if (data.stats) {
-        setStats(data.stats);
+        setStats((prev) => ({
+          ...prev,
+          ...data.stats,
+        }));
       }
     } catch (error) {
       const msg =
@@ -148,17 +184,59 @@ function UserManagement() {
     });
   }, [isUpdatingStatus]);
 
+  // Mở modal xác nhận đổi vai trò
+  const handleOpenRoleModal = (targetUser, nextRoleValue) => {
+    const currentId = currentUser?._id || currentUser?.id;
+    const targetId = targetUser?._id || targetUser?.id;
+
+    if (String(currentId) === String(targetId)) {
+      showToast(
+        "error",
+        "Bạn không thể tự thay đổi vai trò của chính tài khoản đang đăng nhập!"
+      );
+      return;
+    }
+
+    const initialNextRole =
+      nextRoleValue && nextRoleValue !== targetUser.role
+        ? nextRoleValue
+        : targetUser.role === "user"
+        ? "staff"
+        : "user";
+
+    setRoleModal({
+      open: true,
+      targetUser,
+      nextRole: initialNextRole,
+    });
+  };
+
+  const handleCloseRoleModal = useCallback(() => {
+    if (isUpdatingRole) return;
+    setRoleModal({
+      open: false,
+      targetUser: null,
+      nextRole: "",
+    });
+  }, [isUpdatingRole]);
+
   // Hỗ trợ đóng Modal bằng phím Escape
   useEffect(() => {
-    if (!confirmModal.open) return;
+    if (!confirmModal.open && !roleModal.open) return;
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        handleCloseConfirmModal();
+        if (confirmModal.open) handleCloseConfirmModal();
+        if (roleModal.open) handleCloseRoleModal();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [confirmModal.open, handleCloseConfirmModal]);
+  }, [
+    confirmModal.open,
+    roleModal.open,
+    handleCloseConfirmModal,
+    handleCloseRoleModal,
+  ]);
 
   // Xác nhận gọi API cập nhật status
   const handleConfirmStatusUpdate = async () => {
@@ -172,7 +250,6 @@ function UserManagement() {
       const response = await updateUserStatus(targetId, nextStatus);
       const updatedUser = response?.data?.user;
 
-      // Cập nhật trực tiếp trong danh sách
       setUsers((prevUsers) =>
         prevUsers.map((u) => {
           const uid = u._id || u.id;
@@ -185,7 +262,6 @@ function UserManagement() {
         })
       );
 
-      // Cập nhật nhanh bộ đếm thống kê
       setStats((prev) => {
         const deltaActive = nextStatus === "active" ? 1 : -1;
         return {
@@ -215,6 +291,71 @@ function UserManagement() {
       showToast("error", errMsg);
     } finally {
       setIsUpdatingStatus(false);
+    }
+  };
+
+  // Xác nhận gọi API đổi vai trò (user / staff / admin)
+  const handleConfirmRoleUpdate = async () => {
+    const { targetUser, nextRole } = roleModal;
+    if (!targetUser || !nextRole || isUpdatingRole) return;
+
+    if (nextRole === targetUser.role) {
+      handleCloseRoleModal();
+      return;
+    }
+
+    const targetId = targetUser._id || targetUser.id;
+    const prevRole = targetUser.role;
+    setIsUpdatingRole(true);
+
+    try {
+      const response = await updateUserRole(targetId, nextRole);
+      const updatedUser = response?.data?.user;
+
+      setUsers((prevUsers) =>
+        prevUsers.map((u) => {
+          const uid = u._id || u.id;
+          if (String(uid) === String(targetId)) {
+            return updatedUser
+              ? { ...u, ...updatedUser }
+              : { ...u, role: nextRole };
+          }
+          return u;
+        })
+      );
+
+      setStats((prev) => {
+        let adminCount = prev.adminCount || 0;
+        let staffCount = prev.staffCount || 0;
+        if (prevRole === "admin") adminCount = Math.max(0, adminCount - 1);
+        if (prevRole === "staff") staffCount = Math.max(0, staffCount - 1);
+        if (nextRole === "admin") adminCount += 1;
+        if (nextRole === "staff") staffCount += 1;
+        return {
+          ...prev,
+          adminCount,
+          staffCount,
+        };
+      });
+
+      showToast(
+        "success",
+        response?.message ||
+          `Đã đổi vai trò tài khoản ${targetUser.email} thành công`
+      );
+
+      setRoleModal({
+        open: false,
+        targetUser: null,
+        nextRole: "",
+      });
+    } catch (error) {
+      const errMsg =
+        error.response?.data?.message ||
+        "Không thể thay đổi vai trò tài khoản. Vui lòng thử lại.";
+      showToast("error", errMsg);
+    } finally {
+      setIsUpdatingRole(false);
     }
   };
 
@@ -272,11 +413,13 @@ function UserManagement() {
       {/* 1. HEADER QUẢN LÝ NGƯỜI DÙNG */}
       <div className="tv1-admin-header">
         <div>
-          <span className="tv1-admin-kicker">Hệ thống phân quyền và tài khoản</span>
+          <span className="tv1-admin-kicker">
+            Hệ thống phân quyền RBAC (User / Staff / Admin)
+          </span>
           <h2 className="tv1-admin-title">Quản lý người dùng</h2>
           <p className="tv1-admin-subtitle">
-            Tra cứu danh sách thành viên, phân loại vai trò và kiểm soát trạng
-            thái hoạt động trên hệ thống Movie Booking.
+            Tra cứu danh sách thành viên, phân quyền nhân viên soát vé (Staff),
+            quản trị viên (Admin) và kiểm soát trạng thái hoạt động.
           </p>
         </div>
 
@@ -305,8 +448,10 @@ function UserManagement() {
           <strong className="tv1-stat-number">{stats.blockedCount}</strong>
         </div>
         <div className="tv1-stat-box tv1-stat-admin">
-          <span className="tv1-stat-label">Quản trị viên</span>
-          <strong className="tv1-stat-number">{stats.adminCount}</strong>
+          <span className="tv1-stat-label">Admin / Nhân viên Staff</span>
+          <strong className="tv1-stat-number">
+            {stats.adminCount} / {stats.staffCount || 0}
+          </strong>
         </div>
       </div>
 
@@ -347,6 +492,7 @@ function UserManagement() {
           >
             <option value="">Tất cả vai trò</option>
             <option value="user">Thành viên (User)</option>
+            <option value="staff">Nhân viên (Staff)</option>
             <option value="admin">Quản trị viên (Admin)</option>
           </select>
 
@@ -379,6 +525,7 @@ function UserManagement() {
             <option value="createdAt:asc">Cũ nhất trước</option>
             <option value="fullName:asc">Tên A → Z</option>
             <option value="fullName:desc">Tên Z → A</option>
+            <option value="points:desc">Điểm cao nhất</option>
           </select>
 
           {(searchInput ||
@@ -444,6 +591,7 @@ function UserManagement() {
                     <th>Họ và tên</th>
                     <th>Địa chỉ Email</th>
                     <th>Số điện thoại</th>
+                    <th>Điểm</th>
                     <th>Vai trò</th>
                     <th>Trạng thái</th>
                     <th>Ngày tạo</th>
@@ -468,7 +616,20 @@ function UserManagement() {
                         <td>
                           <div className="tv1-user-cell">
                             <span className="tv1-user-mini-avatar">
-                              {(item.fullName || "U").charAt(0).toUpperCase()}
+                              {item.avatar ? (
+                                <img
+                                  src={item.avatar}
+                                  alt={item.fullName}
+                                  style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    borderRadius: "50%",
+                                    objectFit: "cover",
+                                  }}
+                                />
+                              ) : (
+                                (item.fullName || "U").charAt(0).toUpperCase()
+                              )}
                             </span>
                             <div>
                               <strong className="tv1-user-cell-name">
@@ -483,16 +644,17 @@ function UserManagement() {
                         <td className="tv1-td-email">{item.email}</td>
                         <td>{item.phone ? item.phone : "—"}</td>
                         <td>
+                          <strong style={{ color: "#ff5c66" }}>
+                            {Math.max(0, Number(item.points) || 0)}
+                          </strong>
+                        </td>
+                        <td>
                           <span
-                            className={`tv1-badge ${
-                              item.role === "admin"
-                                ? "tv1-badge-admin"
-                                : "tv1-badge-user"
-                            }`}
+                            className={`tv1-badge ${getRoleBadgeClass(
+                              item.role
+                            )}`}
                           >
-                            {item.role === "admin"
-                              ? "★ Quản trị viên"
-                              : "Thành viên"}
+                            {getRoleDisplay(item.role)}
                           </span>
                         </td>
                         <td>
@@ -513,24 +675,32 @@ function UserManagement() {
                           {isSelf ? (
                             <span
                               className="tv1-action-disabled"
-                              title="Không thể tự khóa tài khoản đang đăng nhập"
+                              title="Không thể tự khóa hoặc tự hạ quyền tài khoản đang đăng nhập"
                             >
                               Đang sử dụng
                             </span>
                           ) : (
-                            <button
-                              type="button"
-                              className={`tv1-action-btn ${
-                                item.status === "active"
-                                  ? "tv1-action-lock"
-                                  : "tv1-action-unlock"
-                              }`}
-                              onClick={() => handleOpenConfirmModal(item)}
-                            >
-                              {item.status === "active"
-                                ? "Khóa tài khoản"
-                                : "Mở khóa tài khoản"}
-                            </button>
+                            <div className="tv1-action-group">
+                              <button
+                                type="button"
+                                className="tv1-action-btn tv1-action-role"
+                                onClick={() => handleOpenRoleModal(item)}
+                                title="Đổi vai trò User / Staff / Admin"
+                              >
+                                Đổi vai trò
+                              </button>
+                              <button
+                                type="button"
+                                className={`tv1-action-btn ${
+                                  item.status === "active"
+                                    ? "tv1-action-lock"
+                                    : "tv1-action-unlock"
+                                }`}
+                                onClick={() => handleOpenConfirmModal(item)}
+                              >
+                                {item.status === "active" ? "Khóa" : "Mở khóa"}
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -551,7 +721,20 @@ function UserManagement() {
                     <div className="tv1-mobile-user-top">
                       <div className="tv1-user-cell">
                         <span className="tv1-user-mini-avatar">
-                          {(item.fullName || "U").charAt(0).toUpperCase()}
+                          {item.avatar ? (
+                            <img
+                              src={item.avatar}
+                              alt={item.fullName}
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                borderRadius: "50%",
+                                objectFit: "cover",
+                              }}
+                            />
+                          ) : (
+                            (item.fullName || "U").charAt(0).toUpperCase()
+                          )}
                         </span>
                         <div>
                           <strong className="tv1-user-cell-name">
@@ -584,9 +767,11 @@ function UserManagement() {
                       </div>
                       <div>
                         <span>Vai trò: </span>
-                        <strong>
-                          {item.role === "admin" ? "Quản trị viên" : "Thành viên"}
-                        </strong>
+                        <strong>{getRoleDisplay(item.role)}</strong>
+                      </div>
+                      <div>
+                        <span>Điểm thưởng: </span>
+                        <strong>{Math.max(0, Number(item.points) || 0)}</strong>
                       </div>
                       <div>
                         <span>Ngày tạo: </span>
@@ -600,20 +785,30 @@ function UserManagement() {
                           Tài khoản đang đăng nhập
                         </span>
                       ) : (
-                        <button
-                          type="button"
-                          style={{ width: "100%" }}
-                          className={`tv1-action-btn ${
-                            item.status === "active"
-                              ? "tv1-action-lock"
-                              : "tv1-action-unlock"
-                          }`}
-                          onClick={() => handleOpenConfirmModal(item)}
-                        >
-                          {item.status === "active"
-                            ? "🔒 Khóa tài khoản"
-                            : "🔓 Mở khóa tài khoản"}
-                        </button>
+                        <div className="tv1-action-group">
+                          <button
+                            type="button"
+                            style={{ flex: 1 }}
+                            className="tv1-action-btn tv1-action-role"
+                            onClick={() => handleOpenRoleModal(item)}
+                          >
+                            ⇄ Đổi vai trò
+                          </button>
+                          <button
+                            type="button"
+                            style={{ flex: 1 }}
+                            className={`tv1-action-btn ${
+                              item.status === "active"
+                                ? "tv1-action-lock"
+                                : "tv1-action-unlock"
+                            }`}
+                            onClick={() => handleOpenConfirmModal(item)}
+                          >
+                            {item.status === "active"
+                              ? "🔒 Khóa"
+                              : "🔓 Mở khóa"}
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -732,11 +927,7 @@ function UserManagement() {
                 </div>
                 <div>
                   <span>Vai trò:</span>
-                  <strong>
-                    {confirmModal.targetUser.role === "admin"
-                      ? "Quản trị viên (Admin)"
-                      : "Thành viên (User)"}
-                  </strong>
+                  <strong>{getRoleDisplay(confirmModal.targetUser.role)}</strong>
                 </div>
               </div>
 
@@ -776,6 +967,107 @@ function UserManagement() {
                   "Khóa tài khoản"
                 ) : (
                   "Mở khóa tài khoản"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 8. MODAL XÁC NHẬN ĐỔI VAI TRÒ (USER / STAFF / ADMIN) */}
+      {roleModal.open && roleModal.targetUser && (
+        <div
+          className="tv1-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tv1-role-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCloseRoleModal();
+          }}
+        >
+          <div className="tv1-modal-card">
+            <div className="tv1-modal-header">
+              <span className="tv1-modal-badge is-danger">
+                Phân quyền hệ thống (RBAC)
+              </span>
+              <h3 id="tv1-role-modal-title">Thay đổi vai trò tài khoản</h3>
+            </div>
+
+            <div className="tv1-modal-body">
+              <div className="tv1-modal-user-summary">
+                <div>
+                  <span>Họ và tên:</span>
+                  <strong>{roleModal.targetUser.fullName}</strong>
+                </div>
+                <div>
+                  <span>Địa chỉ Email:</span>
+                  <strong>{roleModal.targetUser.email}</strong>
+                </div>
+                <div>
+                  <span>Vai trò hiện tại:</span>
+                  <strong>{getRoleDisplay(roleModal.targetUser.role)}</strong>
+                </div>
+              </div>
+
+              <div className="tv1-field">
+                <label htmlFor="tv1-select-next-role">
+                  Chọn vai trò mới cần cấp:
+                </label>
+                <select
+                  id="tv1-select-next-role"
+                  className="tv1-role-select"
+                  value={roleModal.nextRole}
+                  onChange={(e) =>
+                    setRoleModal((prev) => ({
+                      ...prev,
+                      nextRole: e.target.value,
+                    }))
+                  }
+                  disabled={isUpdatingRole}
+                >
+                  {ROLE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <p className="tv1-modal-note">
+                {roleModal.nextRole === "staff"
+                  ? "Vai trò Nhân viên (Staff): Được phép truy cập chức năng Soát vé QR, không được xem Dashboard doanh thu và không được quản lý tài khoản."
+                  : roleModal.nextRole === "admin"
+                  ? "Vai trò Quản trị viên (Admin): Có toàn quyền quản lý người dùng, nội dung và hệ thống."
+                  : "Vai trò Thành viên (User): Sử dụng các chức năng đặt vé, xem hồ sơ và tích điểm khách hàng."}
+              </p>
+            </div>
+
+            <div className="tv1-modal-footer">
+              <button
+                type="button"
+                className="tv1-btn-cancel"
+                onClick={handleCloseRoleModal}
+                disabled={isUpdatingRole}
+              >
+                Hủy bỏ
+              </button>
+
+              <button
+                type="button"
+                className="tv1-btn-primary"
+                onClick={handleConfirmRoleUpdate}
+                disabled={
+                  isUpdatingRole ||
+                  roleModal.nextRole === roleModal.targetUser.role
+                }
+              >
+                {isUpdatingRole ? (
+                  <>
+                    <span className="tv1-btn-spinner" aria-hidden="true" />
+                    <span>Đang lưu...</span>
+                  </>
+                ) : (
+                  "Xác nhận đổi vai trò"
                 )}
               </button>
             </div>

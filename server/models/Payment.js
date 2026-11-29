@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const PAYMENT_METHODS = ["mock", "momo", "vnpay", "card"];
-const PAYMENT_STATUSES = ["pending", "success", "failed"];
+const PAYMENT_STATUSES = ["pending", "success", "failed", "refunded"];
 
 const paymentSchema = new mongoose.Schema(
   {
@@ -21,7 +21,12 @@ const paymentSchema = new mongoose.Schema(
     method: { type: String, enum: PAYMENT_METHODS, default: "mock" },
     status: { type: String, enum: PAYMENT_STATUSES, default: "pending" },
     transactionCode: { type: String, trim: true, index: true },
+    gatewayTransactionNo: { type: String, trim: true, default: "" },
+    bankCode: { type: String, trim: true, default: "" },
+    responseCode: { type: String, trim: true, default: "" },
+    note: { type: String, trim: true, default: "" },
     paidAt: { type: Date, default: null },
+    refundedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

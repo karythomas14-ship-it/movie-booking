@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import Loading from "../../components/Loading";
 import { getBookingById, getErrorMessage } from "../../services/bookingService";
-import { payMock } from "../../services/paymentService";
+import { createVnpayPayment, getPaymentConfig, payMock } from "../../services/paymentService";
+import BookingSteps from "./BookingSteps";
+import Notice from "./Notice";
 import {
   METHOD_LABEL,
   STATUS_LABEL,
@@ -14,16 +16,25 @@ import {
 } from "./bookingUtils";
 import "../../styles/tv4.css";
 
-const METHODS = ["mock", "momo", "vnpay", "card"];
+const MOCK_METHODS = ["mock", "momo", "card"];
+
+const VNPAY_BANKS = [
+  { value: "", label: "Chọn phương thức tại cổng VNPay" },
+  { value: "VNPAYQR", label: "Quét mã QR bằng ứng dụng ngân hàng" },
+  { value: "VNBANK", label: "Thẻ ATM / Tài khoản nội địa" },
+  { value: "INTCARD", label: "Thẻ quốc tế (Visa, Master, JCB)" },
+];
 
 function Payment() {
   const { bookingId } = useParams();
   const navigate = useNavigate();
 
   const [booking, setBooking] = useState(null);
+  const [config, setConfig] = useState({ vnpayEnabled: false, mockEnabled: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [method, setMethod] = useState("mock");
+  const [method, setMethod] = useState("vnpay");
+  const [bankCode, setBankCode] = useState("");
   const [paying, setPaying] = useState(false);
   const [failedInfo, setFailedInfo] = useState(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -32,9 +43,14 @@ function Payment() {
     let active = true;
     (async () => {
       try {
-        const data = await getBookingById(bookingId);
+        const [data, paymentConfig] = await Promise.all([
+          getBookingById(bookingId),
+          getPaymentConfig().catch(() => ({ vnpayEnabled: false, mockEnabled: true })),
+        ]);
         if (!active) return;
         setBooking(data);
+        setConfig(paymentConfig);
+        setMethod(paymentConfig.vnpayEnabled ? "vnpay" : "mock");
         setSecondsLeft(secondsUntil(data.expiresAt));
       } catch (err) {
         if (active) setError(getErrorMessage(err, "Không tải được đơn đặt vé"));
@@ -53,7 +69,28 @@ function Payment() {
     return () => clearInterval(timer);
   }, [booking]);
 
-  const handlePay = async (result) => {
+  const refreshBooking = async () => {
+    try {
+      setBooking(await getBookingById(bookingId));
+    } catch {
+      return;
+    }
+  };
+
+  const handleVnpay = async () => {
+    setPaying(true);
+    setError("");
+    try {
+      const { paymentUrl } = await createVnpayPayment({ bookingId, bankCode });
+      window.location.assign(paymentUrl);
+    } catch (err) {
+      setError(getErrorMessage(err, "Không tạo được liên kết thanh toán VNPay"));
+      await refreshBooking();
+      setPaying(false);
+    }
+  };
+
+  const handleMock = async (result) => {
     setPaying(true);
     setError("");
     try {
@@ -65,10 +102,7 @@ function Payment() {
       }
     } catch (err) {
       setError(getErrorMessage(err, "Thanh toán không thành công"));
-      try {
-        setBooking(await getBookingById(bookingId));
-      } catch {
-      }
+      await refreshBooking();
     } finally {
       setPaying(false);
     }
@@ -79,7 +113,7 @@ function Payment() {
   if (!booking) {
     return (
       <div className="page-container tv4-narrow">
-        <div className="tv4-alert tv4-alert-error">{error || "Không tìm thấy đơn đặt vé"}</div>
+        <Notice type="error">{error || "Không tìm thấy đơn đặt vé"}</Notice>
         <Link to="/booking-history" className="btn btn-outline">Lịch sử đặt vé</Link>
       </div>
     );
@@ -87,15 +121,16 @@ function Payment() {
 
   const showtime = booking.showtime || {};
   const expired = booking.status === "pending_payment" && secondsLeft <= 0;
+  const noMethodAvailable = !config.vnpayEnabled && !config.mockEnabled;
 
   if (failedInfo) {
     return (
       <div className="page-container tv4-narrow">
         <h1 className="page-title">Thanh toán thất bại</h1>
-        <div className="tv4-alert tv4-alert-error">
+        <Notice type="error">
           Giao dịch {failedInfo.transactionCode} không thành công. Đơn đã được hủy và ghế đã được
           nhả lại.
-        </div>
+        </Notice>
         <div className="tv4-actions">
           <Link to="/showtimes" className="btn btn-primary">Đặt lại vé</Link>
           <Link to="/booking-history" className="btn btn-outline">Lịch sử đặt vé</Link>
@@ -107,8 +142,9 @@ function Payment() {
   return (
     <div className="page-container tv4-narrow">
       <h1 className="page-title">Thanh toán</h1>
+      <BookingSteps current={4} />
 
-      {error && <div className="tv4-alert tv4-alert-error">{error}</div>}
+      {error && <Notice type="error" onClose={() => setError("")}>{error}</Notice>}
 
       <div className="tv4-card">
         <div className="tv4-card-head">
@@ -139,6 +175,22 @@ function Payment() {
             ))}
           </span>
         </div>
+        <div className="tv4-row">
+          <span className="tv4-muted">Tiền ghế</span>
+          <span>{formatPrice(booking.seatsAmount)}</span>
+        </div>
+        {booking.combos.map((combo) => (
+          <div key={combo.comboId || combo.name} className="tv4-row">
+            <span className="tv4-muted">{combo.name} × {combo.quantity}</span>
+            <span>{formatPrice(combo.price * combo.quantity)}</span>
+          </div>
+        ))}
+        {booking.discountAmount > 0 && (
+          <div className="tv4-row">
+            <span className="tv4-muted">Mã giảm giá {booking.voucherCode}</span>
+            <span className="tv4-discount">-{formatPrice(booking.discountAmount)}</span>
+          </div>
+        )}
         <div className="tv4-row tv4-total">
           <span>Tổng thanh toán</span>
           <strong>{formatPrice(booking.totalAmount)}</strong>
@@ -147,18 +199,18 @@ function Payment() {
 
       {booking.status === "confirmed" && (
         <div className="tv4-card">
-          <div className="tv4-alert tv4-alert-success">Đơn này đã được thanh toán.</div>
+          <Notice type="success">Đơn này đã được thanh toán.</Notice>
           <Link to={`/tickets/${booking._id}`} className="btn btn-primary">Xem vé điện tử</Link>
         </div>
       )}
 
       {(booking.status === "cancelled" || booking.status === "expired" || expired) && (
         <div className="tv4-card">
-          <div className="tv4-alert tv4-alert-error">
+          <Notice type="error">
             {booking.status === "cancelled"
               ? "Đơn này đã bị hủy."
               : "Đơn đã hết hạn thanh toán, ghế đã được nhả lại."}
-          </div>
+          </Notice>
           <Link to="/showtimes" className="btn btn-primary">Đặt lại vé</Link>
         </div>
       )}
@@ -169,45 +221,90 @@ function Payment() {
             Ghế được giữ còn <strong>{formatCountdown(secondsLeft)}</strong>
           </div>
 
-          <h3 className="tv4-section-title">Phương thức thanh toán (mô phỏng)</h3>
+          {noMethodAvailable && (
+            <Notice type="error">Hiện chưa có phương thức thanh toán nào khả dụng.</Notice>
+          )}
+
+          <h3 className="tv4-section-title">Phương thức thanh toán</h3>
           <div className="tv4-methods">
-            {METHODS.map((m) => (
-              <label key={m} className={`tv4-method ${method === m ? "active" : ""}`}>
+            {config.vnpayEnabled && (
+              <label className={`tv4-method ${method === "vnpay" ? "active" : ""}`}>
                 <input
                   type="radio"
                   name="method"
-                  value={m}
-                  checked={method === m}
-                  onChange={() => setMethod(m)}
+                  value="vnpay"
+                  checked={method === "vnpay"}
+                  onChange={() => setMethod("vnpay")}
                   disabled={paying}
                 />
-                {METHOD_LABEL[m]}
+                {METHOD_LABEL.vnpay} (môi trường thử nghiệm)
               </label>
-            ))}
+            )}
+            {config.mockEnabled &&
+              MOCK_METHODS.map((m) => (
+                <label key={m} className={`tv4-method ${method === m ? "active" : ""}`}>
+                  <input
+                    type="radio"
+                    name="method"
+                    value={m}
+                    checked={method === m}
+                    onChange={() => setMethod(m)}
+                    disabled={paying}
+                  />
+                  {METHOD_LABEL[m]}
+                </label>
+              ))}
           </div>
 
-          <div className="tv4-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={paying}
-              onClick={() => handlePay("success")}
-            >
-              {paying ? "Đang xử lý..." : `Thanh toán ${formatPrice(booking.totalAmount)}`}
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline"
-              disabled={paying}
-              onClick={() => handlePay("failed")}
-            >
-              Giả lập thất bại
-            </button>
-          </div>
-          <p className="tv4-hint">
-            Đây là thanh toán mô phỏng, không trừ tiền thật. Nút “Giả lập thất bại” dùng để thử
-            luồng thanh toán lỗi.
-          </p>
+          {method === "vnpay" && config.vnpayEnabled && (
+            <>
+              <select
+                className="tv4-input tv4-select"
+                value={bankCode}
+                onChange={(event) => setBankCode(event.target.value)}
+                disabled={paying}
+              >
+                {VNPAY_BANKS.map((bank) => (
+                  <option key={bank.value} value={bank.value}>{bank.label}</option>
+                ))}
+              </select>
+              <div className="tv4-actions">
+                <button type="button" className="btn btn-primary" disabled={paying} onClick={handleVnpay}>
+                  {paying ? "Đang chuyển tới VNPay..." : `Thanh toán ${formatPrice(booking.totalAmount)} qua VNPay`}
+                </button>
+              </div>
+              <p className="tv4-hint">
+                Bạn sẽ được chuyển sang cổng thanh toán thử nghiệm của VNPay. Không dùng thẻ thật.
+              </p>
+            </>
+          )}
+
+          {method !== "vnpay" && config.mockEnabled && (
+            <>
+              <div className="tv4-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={paying}
+                  onClick={() => handleMock("success")}
+                >
+                  {paying ? "Đang xử lý..." : `Thanh toán ${formatPrice(booking.totalAmount)}`}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  disabled={paying}
+                  onClick={() => handleMock("failed")}
+                >
+                  Giả lập thất bại
+                </button>
+              </div>
+              <p className="tv4-hint">
+                Đây là thanh toán mô phỏng, không trừ tiền thật. Nút “Giả lập thất bại” dùng để thử
+                luồng thanh toán lỗi.
+              </p>
+            </>
+          )}
         </div>
       )}
     </div>
@@ -215,4 +312,3 @@ function Payment() {
 }
 
 export default Payment;
-

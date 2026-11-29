@@ -2,13 +2,13 @@ const express = require('express');
 const router = express.Router();
 
 const {
-  getAllMovies,
-  searchMovies,
   getMovieById,
   createMovie,
   updateMovie,
   deleteMovie,
 } = require('../controllers/movieController');
+const { getMovies, searchMovies } = require('../controllers/catalogController');
+const { cacheResponse, invalidateCache } = require('../middleware/cache');
 
 /**
  * ⚠️ MIDDLEWARE ĐANG DÙNG LÀ MOCK — chỉ để TV2 kiểm thử độc lập.
@@ -19,13 +19,13 @@ const { protect: auth, adminOnly: admin } = require('../utils/guards');
 
 /* ================= PUBLIC ================= */
 // /search PHẢI đứng trước /:id để không bị match nhầm
-router.get('/search', searchMovies);
-router.get('/', getAllMovies);
-router.get('/:id', getMovieById);
+router.get('/search', cacheResponse('movies', 60), searchMovies);
+router.get('/', cacheResponse('movies', 60), getMovies);
+router.get('/:id', cacheResponse('movies', 60), getMovieById);
 
 /* ================= ADMIN ================= */
-router.post('/', auth, admin, createMovie);
-router.put('/:id', auth, admin, updateMovie);
-router.delete('/:id', auth, admin, deleteMovie);
+router.post('/', auth, admin, invalidateCache('movies'), createMovie);
+router.put('/:id', auth, admin, invalidateCache('movies'), updateMovie);
+router.delete('/:id', auth, admin, invalidateCache('movies'), deleteMovie);
 
 module.exports = router;

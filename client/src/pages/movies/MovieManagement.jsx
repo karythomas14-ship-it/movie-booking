@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from "react";
+import MediaUploadField from "../../components/MediaUploadField";
 import {
   getAllMoviesAdmin,
   createMovie,
@@ -560,30 +561,21 @@ export default function MovieManagement() {
                     />
                   </div>
 
-                  {/* Poster URL */}
                   <div className="mm-field mm-field--full">
-                    <label htmlFor="mm-posterUrl">Link ảnh Poster *</label>
-                    <input
-                      id="mm-posterUrl"
-                      name="posterUrl"
-                      type="url"
-                      placeholder="https://example.com/poster.jpg"
+                    <MediaUploadField
+                      type="poster"
+                      label="Poster *"
                       value={formData.posterUrl}
-                      onChange={handleInputChange}
-                      required
+                      onChange={(url) => setFormData((prev) => ({ ...prev, posterUrl: url }))}
                     />
                   </div>
 
-                  {/* Trailer URL */}
                   <div className="mm-field mm-field--full">
-                    <label htmlFor="mm-trailerUrl">Link Trailer (YouTube...)</label>
-                    <input
-                      id="mm-trailerUrl"
-                      name="trailerUrl"
-                      type="url"
-                      placeholder="https://youtube.com/watch?v=..."
+                    <MediaUploadField
+                      type="trailer"
+                      label="Trailer (YouTube hoặc video tải lên)"
                       value={formData.trailerUrl}
-                      onChange={handleInputChange}
+                      onChange={(url) => setFormData((prev) => ({ ...prev, trailerUrl: url }))}
                     />
                   </div>
 

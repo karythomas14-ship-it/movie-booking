@@ -9,16 +9,18 @@ const {
   MAX_ROWS,
   MAX_SEATS_PER_ROW,
   generateSeats,
-  parseSeatCode,
+  normalizeLayout,
+  seatCol,
 } = require("../utils/seatUtils");
+const { sendSuccess, sendError } = require("../utils/apiResponse");
 
 // ---------- Helper chung ----------
+// Mọi API trả cùng dạng { success, message, data } (quy ước của nhóm trưởng, xem utils/apiResponse.js)
 
-const ok = (res, message, data, status = 200) =>
-  res.status(status).json({ success: true, message, data });
+const ok = (res, message, data, status = 200) => sendSuccess(res, data, message, status);
 
 const fail = (res, status, message, errors = []) =>
-  res.status(status).json({ success: false, message, errors });
+  sendError(res, message, status, errors && errors.length ? errors : null);
 
 const isValidId = (id) => mongoose.isValidObjectId(id);
 
@@ -46,8 +48,11 @@ const cinemaPopulate = () =>
 const serializeRoom = (room) => {
   const obj = room.toObject ? room.toObject() : room;
   const populated = obj.cinemaId && !mongoose.isObjectIdOrHexString(obj.cinemaId);
+  // Phòng cũ chưa có col thì col = số ghế; thêm span để FE biết ghế đôi chiếm 2 cột
+  const withCol = obj.seats ? { seats: obj.seats.map((seat) => ({ ...seat, col: seatCol(seat) })) } : {};
   return {
     ...obj,
+    ...withCol,
     cinemaId: populated ? String(obj.cinemaId._id) : String(obj.cinemaId),
     cinema: populated ? obj.cinemaId : null,
   };
@@ -61,31 +66,13 @@ const countFutureShowtimes = (roomId) =>
     endTime: { $gt: new Date() },
   });
 
-// Đọc sơ đồ ghế từ body: hoặc `seats` (mảng) hoặc `rows` + `seatsPerRow` (+ `vipRows`)
+// Đọc sơ đồ ghế từ body, có 2 cách:
+//   1) `seats`: [{ row, col, type }]  - sơ đồ do admin tự dựng bằng cách bấm chọn
+//      (type: standard | vip | couple; ghế đôi chiếm 2 cột; mã ghế do server đánh lại)
+//   2) `rows` + `seatsPerRow` (+ `vipRows`, `coupleRows`) - sinh nhanh dạng lưới đều
 // Trả về { seats } hoặc { error }; trả { seats: null } nếu body không có thông tin ghế
 const readSeatLayout = (body) => {
-  if (Array.isArray(body.seats)) {
-    if (body.seats.length === 0) return { error: "Danh sách ghế không được rỗng" };
-    if (body.seats.length > MAX_ROWS * MAX_SEATS_PER_ROW) {
-      return { error: "Phòng có quá nhiều ghế" };
-    }
-
-    const seen = new Set();
-    const seats = [];
-    for (const item of body.seats) {
-      const seatCode = String(item?.seatCode || "").trim().toUpperCase();
-      if (!/^[A-Z]+\d+$/.test(seatCode)) {
-        return { error: `Mã ghế không hợp lệ: "${item?.seatCode}"` };
-      }
-      if (seen.has(seatCode)) return { error: `Mã ghế bị trùng: ${seatCode}` };
-      seen.add(seatCode);
-
-      const type = item.type === "vip" ? "vip" : "standard";
-      const { row, number } = parseSeatCode(seatCode);
-      seats.push({ seatCode, row, number, type });
-    }
-    return { seats };
-  }
+  if (Array.isArray(body.seats)) return normalizeLayout(body.seats);
 
   if (body.rows !== undefined || body.seatsPerRow !== undefined) {
     const rows = Number(body.rows);
@@ -107,7 +94,12 @@ const readSeatLayout = (body) => {
     if (!Array.isArray(vipRows)) return { error: "vipRows phải là mảng hoặc chuỗi" };
     vipRows = vipRows.map((r) => String(r).trim().toUpperCase()).filter(Boolean);
 
-    return { seats: generateSeats({ rows, seatsPerRow, vipRows }) };
+    let coupleRows = body.coupleRows || [];
+    if (typeof coupleRows === "string") coupleRows = coupleRows.split(",");
+    if (!Array.isArray(coupleRows)) return { error: "coupleRows phải là mảng hoặc chuỗi" };
+    coupleRows = coupleRows.map((r) => String(r).trim().toUpperCase()).filter(Boolean);
+
+    return { seats: generateSeats({ rows, seatsPerRow, vipRows, coupleRows }) };
   }
 
   return { seats: null };

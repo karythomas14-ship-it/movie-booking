@@ -2,6 +2,10 @@ const mongoose = require("mongoose");
 const Showtime = require("../models/Showtime");
 const Booking = require("../models/Booking");
 const { effectiveSeatStatus } = require("../utils/seatUtils");
+const realtime = require("../realtime");
+const { ServiceError } = require("../utils/serviceError");
+const { quoteOrder } = require("./orderPricingService");
+const { reserveVoucher, releaseVoucherByCode } = require("./voucherService");
 
 const HOLD_MINUTES = 10;
 const CANCEL_BEFORE_HOURS = 2;
@@ -9,19 +13,11 @@ const MAX_SEATS_PER_BOOKING = 8;
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
-class ServiceError extends Error {
-  constructor(status, message, errors = []) {
-    super(message);
-    this.name = "ServiceError";
-    this.status = status;
-    this.errors = errors;
-  }
-}
-
 ["User", "Movie", "Cinema", "Room"].forEach((name) => {
   try {
     require(`../models/${name}`);
-  } catch (error) {
+  } catch {
+    return;
   }
 });
 
@@ -57,8 +53,30 @@ const normalizeSeatCodes = (seats) => {
   return codes;
 };
 
-const releaseSeats = (booking) =>
-  Showtime.updateOne(
+const broadcastSeatStates = async (showtimeId, codes) => {
+  try {
+    const showtime = await Showtime.findById(showtimeId).select("seats").lean();
+    if (!showtime) return;
+
+    const wanted = new Set(codes);
+    const now = new Date();
+    const byStatus = {};
+    showtime.seats.forEach((seat) => {
+      if (!wanted.has(seat.seatCode)) return;
+      const status = effectiveSeatStatus(seat, now);
+      (byStatus[status] ||= []).push(seat.seatCode);
+    });
+
+    Object.entries(byStatus).forEach(([status, seatCodes]) => {
+      realtime.emitSeatStatus(showtimeId, seatCodes, status);
+    });
+  } catch (error) {
+    console.error("[bookingService] Lỗi phát realtime:", error.message);
+  }
+};
+
+const releaseSeats = async (booking) => {
+  const result = await Showtime.updateOne(
     { _id: booking.showtimeId },
     {
       $set: {
@@ -73,6 +91,14 @@ const releaseSeats = (booking) =>
       ],
     }
   );
+  broadcastSeatStates(booking.showtimeId, booking.seats);
+  return result;
+};
+
+const releaseBookingResources = async (booking) => {
+  await releaseSeats(booking);
+  if (booking.voucherCode) await releaseVoucherByCode(booking.voucherCode);
+};
 
 const confirmSeats = async (booking) => {
   const result = await Showtime.updateOne(
@@ -100,13 +126,11 @@ const confirmSeats = async (booking) => {
       ],
     }
   );
+  if (result.matchedCount === 1) broadcastSeatStates(booking.showtimeId, booking.seats);
   return result.matchedCount === 1;
 };
 
-const createBookingAndHoldSeats = async ({ userId, showtimeId, seats }) => {
-  const codes = normalizeSeatCodes(seats);
-  const now = new Date();
-
+const loadBookableShowtime = async (showtimeId, now) => {
   const showtime = await Showtime.findById(showtimeId);
   if (!showtime) throw new ServiceError(404, "Không tìm thấy suất chiếu");
   if (showtime.status !== "active") {
@@ -115,21 +139,50 @@ const createBookingAndHoldSeats = async ({ userId, showtimeId, seats }) => {
   if (showtime.startTime.getTime() <= now.getTime()) {
     throw new ServiceError(400, "Suất chiếu đã bắt đầu, không thể đặt vé");
   }
+  return showtime;
+};
 
+const sumSeatPrices = (showtime, codes) => {
   const seatByCode = new Map(showtime.seats.map((seat) => [seat.seatCode, seat]));
   const missing = codes.filter((code) => !seatByCode.has(code));
   if (missing.length > 0) {
-    throw new ServiceError(400, "Ghế không tồn tại trong suất chiếu", missing);
+    throw new ServiceError(
+      400,
+      "Ghế không tồn tại trong suất chiếu",
+      missing.map((code) => `Ghế ${code} không tồn tại trong suất chiếu`)
+    );
   }
+  const seatTotal = codes.reduce((sum, code) => sum + seatByCode.get(code).price, 0);
+  return { seatByCode, seatTotal };
+};
+
+const previewBooking = async ({ userId, showtimeId, seats, combos, voucherCode }) => {
+  const codes = normalizeSeatCodes(seats);
+  const now = new Date();
+  const showtime = await loadBookableShowtime(showtimeId, now);
+  const { seatTotal } = sumSeatPrices(showtime, codes);
+  return quoteOrder({ userId, seatTotal, combos, voucherCode, now });
+};
+
+const createBookingAndHoldSeats = async ({ userId, showtimeId, seats, combos, voucherCode }) => {
+  const codes = normalizeSeatCodes(seats);
+  const now = new Date();
+
+  const showtime = await loadBookableShowtime(showtimeId, now);
+  const { seatByCode, seatTotal } = sumSeatPrices(showtime, codes);
 
   const unavailable = codes.filter(
     (code) => effectiveSeatStatus(seatByCode.get(code), now) !== "available"
   );
   if (unavailable.length > 0) {
-    throw new ServiceError(409, "One or more seats are unavailable", unavailable);
+    throw new ServiceError(
+      409,
+      "One or more seats are unavailable",
+      unavailable.map((code) => `Ghế ${code} đã có người đặt hoặc đang được giữ`)
+    );
   }
 
-  const totalAmount = codes.reduce((sum, code) => sum + seatByCode.get(code).price, 0);
+  const quote = await quoteOrder({ userId, seatTotal, combos, voucherCode, now });
 
   const bookingId = new mongoose.Types.ObjectId();
   const expiresAt = new Date(now.getTime() + HOLD_MINUTES * MINUTE);
@@ -155,18 +208,29 @@ const createBookingAndHoldSeats = async ({ userId, showtimeId, seats }) => {
     throw new ServiceError(409, "One or more seats are unavailable");
   }
 
+  let voucherReserved = false;
   try {
-    return await Booking.create({
+    if (quote.voucher) {
+      await reserveVoucher(quote.voucher);
+      voucherReserved = true;
+    }
+    const booking = await Booking.create({
       _id: bookingId,
       userId,
       showtimeId: showtime._id,
       seats: codes,
-      totalAmount,
+      totalAmount: quote.totalAmount,
+      combos: quote.comboLines,
+      voucherCode: quote.voucher ? quote.voucher.code : "",
+      discountAmount: quote.discountAmount,
       status: "pending_payment",
       expiresAt,
     });
+    broadcastSeatStates(showtime._id, codes);
+    return booking;
   } catch (error) {
     await releaseSeats({ _id: bookingId, showtimeId: showtime._id, seats: codes });
+    if (voucherReserved) await releaseVoucherByCode(quote.voucher.code);
     throw error;
   }
 };
@@ -178,7 +242,7 @@ const expireStaleBookings = async (extraFilter = {}) => {
     status: "pending_payment",
     expiresAt: { $lte: now },
   })
-    .select("_id showtimeId seats")
+    .select("_id showtimeId seats voucherCode")
     .limit(200);
 
   let count = 0;
@@ -189,7 +253,7 @@ const expireStaleBookings = async (extraFilter = {}) => {
       { new: true }
     );
     if (claimed) {
-      await releaseSeats(claimed);
+      await releaseBookingResources(claimed);
       count += 1;
     }
   }
@@ -213,8 +277,10 @@ module.exports = {
   HOUR,
   ServiceError,
   hasModel,
+  previewBooking,
   createBookingAndHoldSeats,
   releaseSeats,
+  releaseBookingResources,
   confirmSeats,
   expireStaleBookings,
   startExpirySweeper,

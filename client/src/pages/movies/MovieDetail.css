@@ -176,8 +176,9 @@
   margin: 0;
   font-size: clamp(28px, 4vw, 44px);
   line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-family: var(--font-primary);
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--md-text);
 }
 
@@ -449,3 +450,13 @@
   .md-btn { transition: none; }
   .md-btn:hover { transform: none; }
 }
+/* ---------- THÔNG TIN PHIM (kiểu Cinestar) ---------- */
+.md-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.md-facts li { display: flex; align-items: center; gap: 12px; color: var(--md-text); font-size: 15px; }
+.md-fact-icon { width: 22px; text-align: center; flex-shrink: 0; }
+.md-age-text { background: #ffe600; color: #111; padding: 1px 6px; font-weight: 600; }
+
+.md-block { display: flex; flex-direction: column; gap: 6px; }
+.md-block-title { margin: 0 0 4px; font-size: 22px; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; color: var(--md-text); }
+.md-block-line { margin: 0; font-size: 15px; line-height: 1.6; color: var(--md-text); }
+.md-synopsis { margin: 0; font-size: 16px; line-height: 1.7; color: var(--md-text); }

@@ -168,6 +168,8 @@ const INITIAL_FORM = {
   address: "",
   city: "",
   phone: "",
+  latitude: "",
+  longitude: "",
   status: "active",
 };
 
@@ -227,6 +229,8 @@ export default function CinemaManagement() {
       address: cinema.address || "",
       city: cinema.city || "",
       phone: cinema.phone || "",
+      latitude: cinema.latitude ?? "",
+      longitude: cinema.longitude ?? "",
       status: cinema.status || "active",
     });
     setFormErrors({});
@@ -271,6 +275,8 @@ export default function CinemaManagement() {
           address: formData.address.trim(),
           city: formData.city.trim(),
           phone: formData.phone.trim(),
+          latitude: formData.latitude === "" ? null : Number(formData.latitude),
+          longitude: formData.longitude === "" ? null : Number(formData.longitude),
           status: formData.status,
         };
 
@@ -585,6 +591,32 @@ export default function CinemaManagement() {
                   {formErrors.phone && (
                     <p className="cm-field-error" role="alert">{formErrors.phone}</p>
                   )}
+                </div>
+
+                {/* Vị trí (tuỳ chọn) */}
+                <div className="cm-form-group">
+                  <label className="cm-label" htmlFor="cm-lat">Vĩ độ (tuỳ chọn)</label>
+                  <input
+                    id="cm-lat"
+                    type="number"
+                    step="any"
+                    className="cm-input"
+                    placeholder="VD: 21.0334"
+                    value={formData.latitude}
+                    onChange={(e) => handleFieldChange("latitude", e.target.value)}
+                  />
+                </div>
+                <div className="cm-form-group">
+                  <label className="cm-label" htmlFor="cm-lng">Kinh độ (tuỳ chọn)</label>
+                  <input
+                    id="cm-lng"
+                    type="number"
+                    step="any"
+                    className="cm-input"
+                    placeholder="VD: 105.7983"
+                    value={formData.longitude}
+                    onChange={(e) => handleFieldChange("longitude", e.target.value)}
+                  />
                 </div>
 
                 {/* Trạng thái */}

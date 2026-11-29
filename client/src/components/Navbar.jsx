@@ -1,5 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import CinemaMenu from "./CinemaMenu";
 
 function Navbar() {
   return (
@@ -12,9 +13,7 @@ function Navbar() {
             🎬 Phim
           </NavLink>
 
-          <NavLink to="/cinemas">
-            📍 Chọn rạp
-          </NavLink>
+          <CinemaMenu />
 
           <NavLink to="/showtimes">
             📅 Lịch chiếu
@@ -27,16 +26,20 @@ function Navbar() {
             Khuyến mãi
           </NavLink>
 
-          <NavLink to="/events">
-            Tổ chức sự kiện
-          </NavLink>
-
-          <NavLink to="/services">
-            Dịch vụ giải trí
+          <NavLink to="/news">
+            Tin tức
           </NavLink>
 
           <NavLink to="/about">
             Giới thiệu
+          </NavLink>
+
+          <NavLink to="/contact">
+            Liên hệ
+          </NavLink>
+
+          <NavLink to="/faq">
+            FAQ
           </NavLink>
         </div>
 

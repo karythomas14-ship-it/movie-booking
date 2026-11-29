@@ -24,7 +24,12 @@ const sendSuccess = (res, data = null, message = "Thành công", status = 200) =
   res.status(status).json({ success: true, message, data });
 
 const sendError = (res, message = "Có lỗi xảy ra", status = 400, details = null) =>
-  res.status(status).json({ success: false, message, data: details });
+  res.status(status).json({
+    success: false,
+    message,
+    errors: Array.isArray(details) ? details : [],
+    data: details,
+  });
 
 /**
  * Trả danh sách có phân trang.

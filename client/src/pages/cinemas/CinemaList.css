@@ -9,7 +9,7 @@
   min-height: 100vh;
   background: var(--cl-bg);
   color: var(--cl-text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-primary);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -88,7 +88,7 @@
 .cl-hero-title {
   font-size: clamp(28px, 4vw, 44px);
   line-height: 1.15;
-  font-weight: 800;
+  font-weight: 400;
   margin: 0 0 16px;
   letter-spacing: -0.02em;
 }
@@ -108,27 +108,6 @@
   gap: 14px;
 }
 
-.cl-marquee {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px 12px 4px 4px;
-  background: #121216;
-  border: 1px solid var(--cl-border);
-}
-
-.cl-marquee span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--cl-red);
-  box-shadow: 0 0 12px rgba(229, 9, 20, 0.8);
-  animation: cl-blink 1.6s ease-in-out infinite;
-}
-
-.cl-marquee span:nth-child(2) { animation-delay: 0.2s; }
-.cl-marquee span:nth-child(3) { animation-delay: 0.4s; }
 
 .cl-screen {
   height: 120px;
@@ -138,7 +117,32 @@
     linear-gradient(160deg, rgba(229, 9, 20, 0.28), transparent 42%),
     linear-gradient(180deg, #2a1518, #121216);
   box-shadow: 0 24px 40px -24px rgba(229, 9, 20, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff;
 }
+
+.cl-screen-icon { color: #ff4d57; margin-bottom: 2px; }
+.cl-screen-num { font-size: 34px; line-height: 1; font-weight: 800; }
+.cl-screen-label { font-size: 12px; color: var(--cl-text-muted); }
+
+.cl-seats {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.cl-seats i {
+  height: 8px;
+  border-radius: 3px 3px 2px 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cl-seats i:nth-child(5n + 2) { background: rgba(229, 9, 20, 0.55); }
 
 .cl-main {
   padding-top: 32px;
@@ -171,7 +175,10 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  font-family: inherit;
+  font-family: var(--font-primary);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -284,10 +291,11 @@
 
 .cl-card-name {
   margin: 0;
+  font-family: var(--font-primary);
   font-size: 18px;
   line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .cl-card-address {
@@ -398,7 +406,10 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  font-family: inherit;
+  font-family: var(--font-primary);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   transition: background-color 0.15s;
 }
 
@@ -461,7 +472,6 @@
   .cl-hero-subtitle,
   .cl-hero-visual,
   .cl-card,
-  .cl-marquee span,
   .cl-skeleton {
     animation: none;
   }
@@ -478,3 +488,36 @@
     box-shadow: none;
   }
 }
+
+
+/* ---------- Bổ sung: vị trí, bản đồ, lịch chiếu ---------- */
+.cl-toolbar-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cl-near {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 9, 20, 0.5);
+  background: transparent;
+  color: #ff2935;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cl-near:hover:not(:disabled),
+.cl-near--active { background: #ff2935; color: #fff; }
+.cl-near:disabled { opacity: 0.7; cursor: wait; }
+.cl-loc-note { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--cl-text-muted); }
+.cl-card-distance { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #ff2935; }
+.cl-card-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.cl-btn {
+  flex: 1 1 120px;
+  padding: 9px 14px;
+  text-align: center;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.cl-btn--primary { background: #ff2935; color: #fff; }
+.cl-btn--primary:hover { background: #ff4d57; }
+.cl-btn--ghost { border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; }
+.cl-btn--ghost:hover { border-color: #ff2935; color: #ff2935; }

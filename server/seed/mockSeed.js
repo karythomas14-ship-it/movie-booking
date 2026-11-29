@@ -22,13 +22,13 @@ const MOVIES = [
   {
     title: "Đào, Phở và Piano", duration: 100, genre: ["War", "History"], director: "Phi Tien Son", ageRating: "P",
     description: "Hà Nội những ngày cuối năm 1946, câu chuyện về lòng yêu nước và tình yêu của một chàng trai trẻ.",
-    posterUrl: "https://placehold.co/300x450/111/e50914?text=Dao+Pho+Piano",
+    posterUrl: "/poster/dao-pho-piano.webp",
     releaseDate: new Date("2026-10-25"),
   },
   {
     title: "Nhà Bà Nữ", duration: 102, genre: ["Comedy", "Family"], director: "Tran Thanh", ageRating: "T16",
     description: "Bộ phim hài gia đình về những xung đột và sự gắn kết giữa các thế hệ trong một ngôi nhà ở Sài Gòn.",
-    posterUrl: "https://placehold.co/300x450/111/e50914?text=Nha+Ba+Nu",
+    posterUrl: "/poster/nha-ba-nu.webp",
     releaseDate: new Date("2026-11-01"),
   },
 ];
@@ -49,7 +49,10 @@ const START_HOURS = [[10, 0], [13, 30], [17, 0], [20, 30]];
 
   const movies = [];
   for (const m of MOVIES) {
-    movies.push((await Movie.findOne({ title: m.title })) || (await Movie.create({ ...m, status: "now_showing" })));
+    let movie = await Movie.findOne({ title: m.title });
+    if (!movie) movie = await Movie.create({ ...m, status: "now_showing" });
+    else if (movie.posterUrl !== m.posterUrl) { movie.posterUrl = m.posterUrl; await movie.save(); } // đồng bộ poster
+    movies.push(movie);
   }
 
   const rooms = [];
@@ -115,4 +118,3 @@ const START_HOURS = [[10, 0], [13, 30], [17, 0], [20, 30]];
   console.error("Seed lỗi:", err.message);
   process.exit(1);
 });
-

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { getCinemas } from "../../services/cinemaService";
+import useUserLocation from "../../hooks/useUserLocation";
+import { distanceKm, formatDistance, getMapUrl } from "../showtimes/showtimeUtils";
 import "./CinemaList.css";
 
 const STATUS_LABEL = {
@@ -106,7 +109,7 @@ function AlertIcon() {
   );
 }
 
-function CinemaCard({ cinema }) {
+function CinemaCard({ cinema, position }) {
   const city = displayText(cinema?.city);
   const name = displayText(cinema?.name, "Chưa có tên rạp");
   const address = displayText(cinema?.address);
@@ -114,6 +117,7 @@ function CinemaCard({ cinema }) {
   const tel = phoneHref(phone);
   const statusKey = cinema?.status;
   const statusLabel = STATUS_LABEL[statusKey];
+  const km = distanceKm(position, cinema);
 
   return (
     <article className="cl-card">
@@ -129,6 +133,7 @@ function CinemaCard({ cinema }) {
       </div>
       <h2 className="cl-card-name">{name}</h2>
       <p className="cl-card-address">{address}</p>
+      {km !== null && <p className="cl-card-distance">Cách bạn {formatDistance(km)}</p>}
       <div className="cl-card-phone">
         <PhoneIcon />
         {tel ? (
@@ -136,6 +141,19 @@ function CinemaCard({ cinema }) {
         ) : (
           <span>{phone || "Đang cập nhật"}</span>
         )}
+      </div>
+      <div className="cl-card-actions">
+        <Link to={`/showtimes?cinemaId=${cinema?._id}`} className="cl-btn cl-btn--primary">
+          Xem lịch chiếu
+        </Link>
+        <a
+          href={getMapUrl(cinema)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="cl-btn cl-btn--ghost"
+        >
+          Xem bản đồ
+        </a>
       </div>
     </article>
   );
@@ -212,6 +230,7 @@ export default function CinemaList() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [cityFilter, setCityFilter] = useState("all");
+  const { position, status: locStatus, request: requestLocation } = useUserLocation();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -267,6 +286,11 @@ export default function CinemaList() {
           );
 
     return [...list].sort((a, b) => {
+      if (position) {
+        const da = distanceKm(position, a) ?? Infinity;
+        const db = distanceKm(position, b) ?? Infinity;
+        if (da !== db) return da - db;
+      }
       const byCity = String(a?.city ?? "").localeCompare(
         String(b?.city ?? ""),
         "vi",
@@ -277,9 +301,9 @@ export default function CinemaList() {
         sensitivity: "base",
       });
     });
-  }, [cinemas, cityFilter]);
+  }, [cinemas, cityFilter, position]);
 
-  const showFilters = !loading && !error && cities.length > 1;
+  const showFilters = !loading && !error && cinemas.length > 0;
 
   return (
     <div className="cl-page">
@@ -289,17 +313,22 @@ export default function CinemaList() {
             <span className="cl-hero-badge">Hệ thống rạp</span>
             <h1 className="cl-hero-title">Rạp đang mở cửa</h1>
             <p className="cl-hero-subtitle">
-              Xem thành phố, địa chỉ và số điện thoại của các rạp đang hoạt động
-              để dễ dàng tìm rạp gần bạn.
+              Xem địa chỉ, số điện thoại, vị trí trên bản đồ và lịch chiếu của các rạp
+              đang hoạt động để dễ dàng tìm rạp gần bạn.
             </p>
           </div>
           <div className="cl-hero-visual" aria-hidden="true">
-            <div className="cl-marquee">
-              <span />
-              <span />
-              <span />
+            <div className="cl-screen">
+              <svg className="cl-screen-icon" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M3 9h18M8 4v5M16 4v5M10 13l5 2.5-5 2.5z" />
+              </svg>
+              <strong className="cl-screen-num">{cinemas.length || "—"}</strong>
+              <span className="cl-screen-label">rạp · {new Set(cinemas.map((c) => c?.city).filter(Boolean)).size || "—"} thành phố</span>
             </div>
-            <div className="cl-screen" />
+            <div className="cl-seats">
+              {Array.from({ length: 24 }, (_, i) => <i key={i} />)}
+            </div>
           </div>
         </div>
       </section>
@@ -307,6 +336,7 @@ export default function CinemaList() {
       <main className="cl-container cl-main">
         {showFilters && (
           <div className="cl-toolbar">
+            {cities.length > 1 ? (
             <div
               className="cl-chips"
               role="group"
@@ -335,9 +365,31 @@ export default function CinemaList() {
                 );
               })}
             </div>
-            <p className="cl-count">
-              {visibleCinemas.length} rạp đang hoạt động
-            </p>
+            ) : (
+              <div />
+            )}
+            <div className="cl-toolbar-right">
+              <button
+                type="button"
+                className={`cl-near${position ? " cl-near--active" : ""}`}
+                onClick={requestLocation}
+                disabled={locStatus === "loading"}
+              >
+                {locStatus === "loading"
+                  ? "Đang định vị..."
+                  : position
+                    ? "Đã sắp xếp theo rạp gần bạn"
+                    : "Rạp gần tôi"}
+              </button>
+              <p className="cl-count">{visibleCinemas.length} rạp đang hoạt động</p>
+            </div>
+            {(locStatus === "denied" || locStatus === "unsupported") && (
+              <p className="cl-loc-note">
+                {locStatus === "denied"
+                  ? "Bạn chưa cho phép truy cập vị trí nên chưa thể tính khoảng cách."
+                  : "Trình duyệt này không hỗ trợ định vị."}
+              </p>
+            )}
           </div>
         )}
 
@@ -361,6 +413,7 @@ export default function CinemaList() {
               <CinemaCard
                 key={cinema._id || `cinema-${index}`}
                 cinema={cinema}
+                position={position}
               />
             ))}
           </div>

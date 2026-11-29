@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Movie = require('../models/Movie');
 
-// Danh sách 11 trường hợp lệ (Whitelist) theo Model Movie
+// Danh sách trường hợp lệ (Whitelist) theo Model Movie
 const ALLOWED_FIELDS = [
   'title',
   'description',
@@ -9,6 +9,8 @@ const ALLOWED_FIELDS = [
   'genre',
   'director',
   'actors',
+  'country',
+  'language',
   'posterUrl',
   'trailerUrl',
   'releaseDate',

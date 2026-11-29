@@ -1,8 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import GlobalSearch from "./GlobalSearch";
+import "../styles/tv1-content.css";
 
 function Header() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const isStaff = user?.role === "staff";
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -33,17 +36,8 @@ function Header() {
           </span>
         </Link>
 
-        {/* Thanh tìm kiếm */}
-        <div className="header-search">
-          <input
-            type="text"
-            placeholder="Tìm phim, rạp..."
-            aria-label="Tìm phim hoặc rạp"
-          />
-
-          <button type="button" aria-label="Tìm kiếm">
-            🔍
-          </button>
+        <div className="header-search-wrap">
+          <GlobalSearch />
         </div>
 
         {/* Các nút tài khoản */}
@@ -52,7 +46,15 @@ function Header() {
             <>
               <Link to="/profile" className="header-user-pill">
                 <span className="header-user-avatar">
-                  {(user?.fullName || "U").charAt(0).toUpperCase()}
+                  {user?.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={user?.fullName || "Avatar"}
+                      style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
+                    />
+                  ) : (
+                    (user?.fullName || "U").charAt(0).toUpperCase()
+                  )}
                 </span>
                 <span className="header-user-name">
                   {user?.fullName || "Tài khoản"}
@@ -62,6 +64,12 @@ function Header() {
               {isAdmin && (
                 <Link to="/admin/users" className="header-admin">
                   Quản trị
+                </Link>
+              )}
+
+              {isStaff && (
+                <Link to="/admin/check-in" className="header-admin">
+                  Soát vé
                 </Link>
               )}
 

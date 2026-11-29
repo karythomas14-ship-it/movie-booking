@@ -1,12 +1,14 @@
 const mongoose = require("mongoose");
 
 // Ghế cố định của phòng (trạng thái đặt/trống nằm trong Showtime.seats)
+// col = cột bắt đầu trên lưới sơ đồ; ghế đôi (couple) chiếm 2 cột: col và col + 1
 const roomSeatSchema = new mongoose.Schema(
   {
     seatCode: { type: String, required: true, trim: true, uppercase: true },
     row: { type: String, required: true, trim: true, uppercase: true },
     number: { type: Number, required: true, min: 1 },
-    type: { type: String, enum: ["standard", "vip"], default: "standard" },
+    col: { type: Number, min: 1 },
+    type: { type: String, enum: ["standard", "vip", "couple"], default: "standard" },
   },
   { _id: false }
 );

@@ -20,8 +20,26 @@ const cleanParams = (params = {}) =>
     )
   );
 
-export const createBooking = async ({ showtimeId, seats }) => {
-  const res = await api.post("/bookings", { showtimeId, seats }, authConfig());
+const toComboPayload = (combos = []) =>
+  combos
+    .filter((item) => item.quantity > 0)
+    .map(({ comboId, quantity }) => ({ comboId, quantity }));
+
+export const quoteBooking = async ({ showtimeId, seats, combos, voucherCode }) => {
+  const res = await api.post(
+    "/bookings/quote",
+    { showtimeId, seats, combos: toComboPayload(combos), voucherCode },
+    authConfig()
+  );
+  return res.data.data;
+};
+
+export const createBooking = async ({ showtimeId, seats, combos, voucherCode }) => {
+  const res = await api.post(
+    "/bookings",
+    { showtimeId, seats, combos: toComboPayload(combos), voucherCode },
+    authConfig()
+  );
   return res.data.data;
 };
 
@@ -35,9 +53,9 @@ export const getBookingById = async (id) => {
   return res.data.data;
 };
 
-export const cancelBooking = async (id) => {
-  const res = await api.put(`/bookings/${id}/cancel`, {}, authConfig());
-  return res.data.data;
+export const cancelBooking = async (id, reason = "") => {
+  const res = await api.put(`/bookings/${id}/cancel`, { reason }, authConfig());
+  return res.data;
 };
 
 export const getAllBookings = async (params) => {
@@ -45,3 +63,17 @@ export const getAllBookings = async (params) => {
   return res.data.data;
 };
 
+export const verifyTicket = async (code) => {
+  const res = await api.post("/bookings/verify-ticket", { code }, authConfig());
+  return res.data.data;
+};
+
+export const checkInTicket = async (code) => {
+  const res = await api.post("/bookings/check-in", { code }, authConfig());
+  return res.data.data;
+};
+
+export const resendTicketEmail = async (id) => {
+  const res = await api.post(`/bookings/${id}/resend-email`, {}, authConfig());
+  return res.data;
+};

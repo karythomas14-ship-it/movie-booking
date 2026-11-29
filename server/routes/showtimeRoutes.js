@@ -5,6 +5,7 @@ const {
   getShowtimeById,
   getShowtimeSeats,
   createShowtime,
+  createShowtimesBulk,
   updateShowtime,
   deleteShowtime,
 } = require("../controllers/showtimeController");
@@ -19,6 +20,7 @@ router.get("/:id", getShowtimeById);
 
 // Admin
 router.post("/", protect, adminOnly, createShowtime);
+router.post("/bulk", protect, adminOnly, createShowtimesBulk); // tạo hàng loạt (dryRun = xem trước)
 router.put("/:id", protect, adminOnly, updateShowtime);
 router.delete("/:id", protect, adminOnly, deleteShowtime);
 

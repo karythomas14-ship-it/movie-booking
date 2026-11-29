@@ -1,73 +1,67 @@
 /* ==========================================================================
-   TV1 DESIGN SYSTEM – STRICT BLACK & RED CINEMATIC THEME
-   Scope: Chỉ áp dụng cho 4 trang của Thành viên 1 (TV1):
+   TV1 DESIGN SYSTEM – BLACK & RED NEON CINEMA UI
+   Scope: Chỉ áp dụng cho các trang thuộc Thành viên 1 (TV1):
    - /login (Login.jsx)
    - /register (Register.jsx)
    - /profile (Profile.jsx)
    - /admin/users (UserManagement.jsx)
-   Đặc biệt: Sử dụng selector có độ ưu tiên cao (html body ...) và ghi đè
-   toàn bộ các biến --cinema-* cũ để triệt tiêu 100% màu tím/vàng bất kể thứ
-   tự nạp file CSS trong Vite bundle.
+   Lưu ý: Sử dụng selector scoped độ ưu tiên cao (html body .tv1-*) để thắng
+   các rule .tv1-* màu tím/vàng cũ trong global.css mà không ảnh hưởng
+   layout chung hay các module TV2, TV3, TV4.
 ========================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700&display=swap");
-
-:root,
-html,
-body {
-  /* 1. Bảng màu bắt buộc Black & Red của TV1 */
-  --tv1-bg: #080808;
-  --tv1-bg-secondary: #101012;
-  --tv1-surface: #18181b;
-  --tv1-surface-raised: #222225;
+:root:root {
+  /* Bảng màu định hướng Black & Red Neon Cinema (TV1) */
+  --tv1-bg: #070707;
+  --tv1-bg-soft: #0d0d0f;
+  --tv1-surface: #121214;
+  --tv1-surface-raised: #1c1c20;
+  --tv1-surface-2: #18181c;
+  --tv1-surface-3: #1e1e22;
 
   --tv1-red: #e50914;
-  --tv1-red-hover: #ff2635;
-  --tv1-red-dark: #a50710;
-  --tv1-red-soft: rgba(229, 9, 20, 0.12);
+  --tv1-red-hover: #ff3040;
+  --tv1-red-glow: rgba(229, 9, 20, 0.28);
 
-  --tv1-white: #fafafa;
-  --tv1-text: #eeeeee;
+  --tv1-primary: #ff1f2d;
+  --tv1-primary-hover: #ff3b47;
+  --tv1-primary-dark: #c40f1d;
+  --tv1-primary-glow: rgba(255, 31, 45, 0.35);
+  --tv1-primary-soft: rgba(255, 31, 45, 0.12);
+
+  --tv1-text: #f8f8f8;
+  --tv1-text-soft: #cfcfd4;
   --tv1-text-muted: #a1a1aa;
 
-  --tv1-border: rgba(255, 255, 255, 0.10);
-  --tv1-border-red: rgba(229, 9, 20, 0.35);
+  --tv1-border: rgba(255, 255, 255, 0.1);
+  --tv1-border-strong: rgba(255, 255, 255, 0.14);
+  --tv1-border-neon: rgba(255, 31, 45, 0.55);
 
   --tv1-success: #22c55e;
-  --tv1-error: #ef4444;
+  --tv1-warning: #f59e0b;
+  --tv1-danger: #ef4444;
 
-  --tv1-font-family: "Be Vietnam Pro", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-
-  /* 2. Ghi đè triệt để các biến --cinema-* cũ (nếu còn trong global.css) sang Đen - Đỏ */
-  --cinema-primary: #e50914 !important;
-  --cinema-primary-light: #ff2635 !important;
-  --cinema-primary-dark: #101012 !important;
-  --cinema-accent: #e50914 !important;
-  --cinema-accent-hover: #ff2635 !important;
-  --cinema-background: #080808 !important;
-  --cinema-surface: #18181b !important;
-  --cinema-surface-elevated: #222225 !important;
-  --cinema-text: #fafafa !important;
-  --cinema-text-muted: #a1a1aa !important;
-  --cinema-border: rgba(255, 255, 255, 0.10) !important;
-  --cinema-gold-border: rgba(229, 9, 20, 0.35) !important;
-  --cinema-success: #22c55e !important;
-  --cinema-danger: #ef4444 !important;
+  /* Ghi đè biến --cinema-* cũ của TV1 trong global.css sang tông Đen - Đỏ */
+  --cinema-primary: #e50914;
+  --cinema-primary-light: #ff3040;
+  --cinema-primary-dark: #0d0d0f;
+  --cinema-accent: #e50914;
+  --cinema-accent-hover: #ff3040;
+  --cinema-background: #070707;
+  --cinema-surface: #121214;
+  --cinema-surface-elevated: #1c1c20;
+  --cinema-text: #f8f8f8;
+  --cinema-text-muted: #a1a1aa;
+  --cinema-border: rgba(255, 255, 255, 0.1);
+  --cinema-gold-border: rgba(229, 9, 20, 0.45);
 }
 
 /* ==========================================================================
-   1. TYPOGRAPHY & VIETNAMESE FONT OPTIMIZATION
+   1. TYPOGRAPHY & VIETNAMESE FONT (SCOPED CHO TV1)
 ========================================================================== */
 
 html body .tv1-cinema-page,
 html body .tv1-admin-users {
-  font-family: var(--tv1-font-family) !important;
-  color: var(--tv1-text) !important;
-  font-size: 16px;
-  line-height: 1.6;
-  letter-spacing: 0 !important;
-  font-kerning: normal;
-  font-feature-settings: "kern" 1, "liga" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -75,72 +69,36 @@ html body .tv1-admin-users {
 
 html body .tv1-cinema-page *,
 html body .tv1-admin-users * {
-  font-family: var(--tv1-font-family) !important;
   box-sizing: border-box;
+  letter-spacing: 0;
 }
 
-html body .tv1-cinema-page h1,
-html body .tv1-admin-users h1 {
-  font-size: 40px;
-  line-height: 1.26;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em !important;
-  color: var(--tv1-white) !important;
-  text-shadow: none !important;
-  text-transform: none !important;
-  margin: 0;
-}
-
-html body .tv1-cinema-page h2,
-html body .tv1-admin-users h2 {
-  font-size: 30px;
-  line-height: 1.3;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em !important;
-  color: var(--tv1-white) !important;
-  text-shadow: none !important;
-  text-transform: none !important;
-  margin: 0;
-}
-
-html body .tv1-cinema-page h3,
-html body .tv1-admin-users h3 {
-  font-size: 22px;
-  line-height: 1.36;
-  font-weight: 600 !important;
-  letter-spacing: 0 !important;
-  color: var(--tv1-white) !important;
-  text-shadow: none !important;
-  text-transform: none !important;
-  margin: 0;
-}
-
-/* Ghi đè Header user pill (tích hợp TV1) sang Đen - Đỏ */
+/* Đồng bộ pill tài khoản TV1 trên Header sang Đen - Đỏ (thay vì tím/vàng cũ) */
 html body .header-user-pill {
-  background: #18181b !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #fafafa !important;
-  font-family: var(--tv1-font-family) !important;
+  background: #121214;
+  border: 1px solid rgba(255, 31, 45, 0.4);
+  color: #f8f8f8;
+  box-shadow: 0 0 12px rgba(229, 9, 20, 0.15);
 }
 
 html body .header-user-pill:hover {
-  border-color: var(--tv1-red) !important;
-  box-shadow: 0 0 12px rgba(229, 9, 20, 0.25) !important;
+  border-color: var(--tv1-primary);
+  box-shadow: 0 0 18px var(--tv1-primary-glow);
 }
 
 html body .header-user-avatar {
-  background: var(--tv1-red) !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, #ff1f2d, #990813);
+  color: #ffffff;
 }
 
 /* ==========================================================================
    2. ANIMATIONS
 ========================================================================== */
 
-@keyframes tv1FadeInUp {
+@keyframes tv1NeonFadeUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -148,25 +106,14 @@ html body .header-user-avatar {
   }
 }
 
-@keyframes tv1ModalFadeScale {
+@keyframes tv1ModalPop {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(8px);
+    transform: scale(0.95) translateY(8px);
   }
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes tv1ToastSlideIn {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
   }
 }
 
@@ -177,126 +124,113 @@ html body .header-user-avatar {
 }
 
 /* ==========================================================================
-   3. BUTTON SYSTEM (BLACK & RED)
+   3. BUTTON SYSTEM (BLACK & RED NEON - SCOPED CHO TV1)
 ========================================================================== */
 
-html body .tv1-btn,
 html body .tv1-btn-primary,
+html body .tv1-btn-neon,
 html body .tv1-btn-secondary,
 html body .tv1-btn-outline,
-html body .tv1-btn-gold,
-html body .tv1-btn-purple,
-html body .tv1-btn-outline-purple,
-html body .tv1-btn-danger-outline,
 html body .tv1-btn-danger,
 html body .tv1-btn-cancel {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 12px 22px;
-  border-radius: 10px;
-  font-family: var(--tv1-font-family) !important;
-  font-size: 15px !important;
-  font-weight: 600 !important;
+  min-height: 46px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   line-height: 1.4;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
+  text-transform: uppercase;
   cursor: pointer;
   user-select: none;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    transform 160ms ease,
-    box-shadow 180ms ease;
+  transition: all 180ms ease;
 }
 
-/* Primary Red Button */
+/* Primary Neon Pill Button */
 html body .tv1-btn-primary,
-html body .tv1-btn-gold,
-html body .tv1-btn-purple {
-  background: var(--tv1-red) !important;
-  color: #ffffff !important;
-  border: 1px solid var(--tv1-red) !important;
-  box-shadow: 0 6px 20px rgba(229, 9, 20, 0.25) !important;
+html body .tv1-btn-neon {
+  background: linear-gradient(180deg, #ff2a37 0%, #a80814 100%);
+  color: #ffffff;
+  border: 1px solid #ff4d58;
+  box-shadow:
+    0 0 18px rgba(255, 31, 45, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 html body .tv1-btn-primary:hover:not(:disabled),
-html body .tv1-btn-gold:hover:not(:disabled),
-html body .tv1-btn-purple:hover:not(:disabled) {
-  background: var(--tv1-red-hover) !important;
-  border-color: var(--tv1-red-hover) !important;
-  color: #ffffff !important;
+html body .tv1-btn-neon:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ff424e 0%, #c40f1d 100%);
+  border-color: #ff7079;
   transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(229, 9, 20, 0.36) !important;
+  box-shadow:
+    0 0 26px rgba(255, 31, 45, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 html body .tv1-btn-primary:active:not(:disabled),
-html body .tv1-btn-gold:active:not(:disabled),
-html body .tv1-btn-purple:active:not(:disabled) {
-  background: var(--tv1-red-dark) !important;
-  border-color: var(--tv1-red-dark) !important;
+html body .tv1-btn-neon:active:not(:disabled) {
   transform: scale(0.98);
 }
 
-/* Secondary Dark Gray Button */
+/* Secondary Button */
 html body .tv1-btn-secondary,
-html body .tv1-btn-outline-purple,
 html body .tv1-btn-cancel {
-  background: var(--tv1-surface-raised) !important;
-  color: var(--tv1-white) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: none !important;
+  border-radius: 10px;
+  background: var(--tv1-surface-2);
+  color: var(--tv1-text);
+  border: 1px solid var(--tv1-border-strong);
+  box-shadow: none;
 }
 
 html body .tv1-btn-secondary:hover:not(:disabled),
-html body .tv1-btn-outline-purple:hover:not(:disabled),
 html body .tv1-btn-cancel:hover:not(:disabled) {
-  background: #2b2b2f !important;
-  border-color: var(--tv1-border-red) !important;
-  color: #ffffff !important;
+  background: var(--tv1-surface-3);
+  border-color: var(--tv1-border-neon);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(255, 31, 45, 0.2);
 }
 
 /* Outline Red Button */
-html body .tv1-btn-outline,
-html body .tv1-btn-danger-outline {
-  background: rgba(229, 9, 20, 0.08) !important;
-  color: #ff4d57 !important;
-  border: 1px solid rgba(229, 9, 20, 0.45) !important;
-  box-shadow: none !important;
+html body .tv1-btn-outline {
+  border-radius: 10px;
+  background: rgba(255, 31, 45, 0.08);
+  color: #ff4d58;
+  border: 1px solid rgba(255, 31, 45, 0.45);
 }
 
-html body .tv1-btn-outline:hover:not(:disabled),
-html body .tv1-btn-danger-outline:hover:not(:disabled) {
-  background: var(--tv1-red) !important;
-  border-color: var(--tv1-red) !important;
-  color: #ffffff !important;
+html body .tv1-btn-outline:hover:not(:disabled) {
+  background: var(--tv1-primary);
+  border-color: var(--tv1-primary);
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--tv1-primary-glow);
 }
 
-/* Solid Danger Red Button */
 html body .tv1-btn-danger {
-  background: var(--tv1-red) !important;
-  color: #ffffff !important;
-  border: 1px solid var(--tv1-red) !important;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff1f2d, #b80b17);
+  color: #ffffff;
+  border: 1px solid #ff4d58;
+  box-shadow: 0 0 16px rgba(255, 31, 45, 0.35);
 }
 
 html body .tv1-btn-danger:hover:not(:disabled) {
-  background: var(--tv1-red-dark) !important;
-  border-color: var(--tv1-red-dark) !important;
+  background: linear-gradient(135deg, #ff3040, #990813);
 }
 
 html body .tv1-btn-full {
   width: 100%;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 html body .tv1-btn-spinner {
   width: 17px;
   height: 17px;
-  border: 2.5px solid rgba(255, 255, 255, 0.28) !important;
-  border-top-color: #ffffff !important;
+  border: 2.5px solid rgba(255, 255, 255, 0.28);
+  border-top-color: #ffffff;
   border-radius: 50%;
   animation: tv1Spin 0.75s linear infinite;
 }
@@ -305,1353 +239,6 @@ html body .tv1-spinner-lg {
   width: 38px;
   height: 38px;
   border-width: 3px;
-  border-color: rgba(229, 9, 20, 0.25) !important;
-  border-top-color: var(--tv1-red) !important;
-  color: var(--tv1-red) !important;
-}
-
-/* ==========================================================================
-   4. LOGIN & REGISTER PAGES (BLACK & RED)
-========================================================================== */
-
-html body .tv1-cinema-page {
-  width: 100%;
-  min-height: calc(100vh - 160px);
-  padding: 44px 20px;
-  background:
-    radial-gradient(circle at 12% 15%, rgba(229, 9, 20, 0.10), transparent 40%),
-    radial-gradient(circle at 88% 85%, rgba(229, 9, 20, 0.06), transparent 40%),
-    #080808 !important;
-  color: var(--tv1-text) !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-html body .tv1-auth-split {
-  width: 100%;
-  max-width: 1120px;
-  min-height: 600px;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  background: var(--tv1-bg-secondary) !important;
-  border: 1px solid var(--tv1-border) !important;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75) !important;
-  animation: tv1FadeInUp 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Left Hero Column: Nền đen/xám đậm pha đỏ cực nhẹ, tuyệt đối không có tím/vàng */
-html body .tv1-hero-panel {
-  position: relative;
-  padding: 48px 44px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background:
-    radial-gradient(circle at 15% 15%, rgba(229, 9, 20, 0.16), transparent 48%),
-    linear-gradient(155deg, #15090b 0%, #101012 52%, #080808 100%) !important;
-  border-right: 1px solid var(--tv1-border) !important;
-  overflow: hidden;
-}
-
-/* Ẩn hoàn toàn các khối glow tím/vàng cũ nếu còn */
-html body .tv1-hero-glow,
-html body .tv1-hero-glow-1,
-html body .tv1-hero-glow-2 {
-  display: none !important;
-}
-
-html body .tv1-hero-top {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-html body .tv1-brand-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.01em !important;
-  color: var(--tv1-white) !important;
-}
-
-html body .tv1-brand-star {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--tv1-red) !important;
-  color: #ffffff !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  box-shadow: 0 4px 14px rgba(229, 9, 20, 0.35) !important;
-}
-
-html body .tv1-vip-pill {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--tv1-red-soft) !important;
-  border: 1px solid var(--tv1-border-red) !important;
-  color: #ff4d57 !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0 !important;
-}
-
-html body .tv1-hero-body {
-  position: relative;
-  z-index: 2;
-  margin: auto 0;
-  padding: 24px 0;
-}
-
-html body .tv1-hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--tv1-red-soft) !important;
-  border: 1px solid var(--tv1-border-red) !important;
-  color: #ff4d57 !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-  margin-bottom: 18px;
-}
-
-html body .tv1-hero-heading {
-  font-size: 40px !important;
-  line-height: 1.25 !important;
-  font-weight: 700 !important;
-  color: var(--tv1-white) !important;
-  margin-bottom: 16px;
-  letter-spacing: -0.01em !important;
-  text-shadow: none !important;
-}
-
-html body .tv1-hero-heading span {
-  color: var(--tv1-red) !important;
-  text-shadow: none !important;
-}
-
-html body .tv1-hero-subtitle {
-  color: var(--tv1-text-muted) !important;
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  margin-bottom: 28px;
-  max-width: 460px;
-}
-
-/* Quyền lợi thành viên rạp phim (Editorial Cinema Perks List) */
-html body .tv1-cinema-perks {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
-}
-
-html body .tv1-perk-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 15px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 180ms ease;
-}
-
-html body .tv1-perk-row:hover {
-  transform: translateX(4px);
-}
-
-html body .tv1-perk-num {
-  font-size: 13px !important;
-  font-weight: 800 !important;
-  color: var(--tv1-red) !important;
-  background: rgba(229, 9, 20, 0.12) !important;
-  border-left: 2px solid var(--tv1-red) !important;
-  padding: 3px 8px;
-  border-radius: 0 4px 4px 0;
-  line-height: 1.4;
-  letter-spacing: 0.04em !important;
-  margin-top: 2px;
-}
-
-html body .tv1-perk-content strong {
-  display: block;
-  font-size: 15px !important;
-  font-weight: 600 !important;
-  color: var(--tv1-white) !important;
-  margin-bottom: 3px;
-}
-
-html body .tv1-perk-content span {
-  display: block;
-  font-size: 13.5px !important;
-  color: var(--tv1-text-muted) !important;
-  line-height: 1.5;
-}
-
-html body .tv1-cinema-formats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  color: var(--tv1-text-muted) !important;
-  letter-spacing: 0.03em !important;
-}
-
-html body .tv1-hero-footer {
-  position: relative;
-  z-index: 2;
-  padding-top: 18px;
-  border-top: 1px solid var(--tv1-border) !important;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--tv1-text-muted) !important;
-}
-
-/* Right Form Column: Nền xám đen #18181b */
-html body .tv1-form-panel {
-  padding: 40px 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--tv1-surface) !important;
-}
-
-html body .tv1-form-card {
-  width: 100%;
-  max-width: 430px;
-}
-
-html body .tv1-form-header {
-  margin-bottom: 24px;
-}
-
-html body .tv1-form-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: var(--tv1-red-soft) !important;
-  border: 1px solid var(--tv1-border-red) !important;
-  color: #ff4d57 !important;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0 !important;
-  margin-bottom: 10px;
-}
-
-html body .tv1-form-header h2 {
-  font-size: 30px !important;
-  font-weight: 700 !important;
-  color: var(--tv1-white) !important;
-  letter-spacing: -0.01em !important;
-  margin-bottom: 6px;
-}
-
-html body .tv1-form-header p {
-  font-size: 14.5px !important;
-  color: var(--tv1-text-muted) !important;
-}
-
-/* ==========================================================================
-   5. FORM INPUTS & ALERTS (BLACK & RED)
-========================================================================== */
-
-html body .tv1-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  margin-bottom: 18px;
-  font-size: 14px !important;
-  line-height: 1.5;
-}
-
-html body .tv1-alert-error {
-  background: rgba(239, 68, 68, 0.12) !important;
-  border: 1px solid rgba(239, 68, 68, 0.45) !important;
-  color: #fecaca !important;
-}
-
-html body .tv1-alert-success {
-  background: rgba(34, 197, 94, 0.12) !important;
-  border: 1px solid rgba(34, 197, 94, 0.45) !important;
-  color: #bbf7d0 !important;
-}
-
-html body .tv1-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-html body .tv1-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-html body .tv1-field {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-html body .tv1-field label {
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  color: var(--tv1-white) !important;
-}
-
-html body .tv1-required {
-  color: var(--tv1-red) !important;
-}
-
-html body .tv1-input-wrap {
-  display: flex;
-  align-items: center;
-  background: var(--tv1-bg-secondary) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 10px;
-  padding: 0 14px;
-  height: 50px;
-  min-height: 50px;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-html body .tv1-input-wrap:hover:not(.tv1-input-disabled) {
-  border-color: rgba(255, 255, 255, 0.25) !important;
-}
-
-html body .tv1-input-wrap:focus-within {
-  border-color: var(--tv1-red) !important;
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18) !important;
-}
-
-html body .tv1-input-wrap.tv1-input-error {
-  border-color: var(--tv1-error) !important;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
-}
-
-html body .tv1-input-wrap.tv1-input-disabled {
-  background: rgba(16, 16, 18, 0.65) !important;
-  opacity: 0.7;
-}
-
-html body .tv1-input-icon {
-  font-size: 15px;
-  color: var(--tv1-text-muted) !important;
-  margin-right: 10px;
-  user-select: none;
-}
-
-html body .tv1-input-wrap input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  background: transparent !important;
-  border: none !important;
-  color: var(--tv1-white) !important;
-  font-size: 15px !important;
-  padding: 0;
-}
-
-html body .tv1-input-wrap input::placeholder {
-  color: #71717a !important;
-}
-
-/* Autofill Dark Mode Fix */
-html body .tv1-input-wrap input:-webkit-autofill,
-html body .tv1-input-wrap input:-webkit-autofill:hover,
-html body .tv1-input-wrap input:-webkit-autofill:focus,
-html body .tv1-input-wrap input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #101012 inset !important;
-  -webkit-text-fill-color: #fafafa !important;
-  caret-color: #fafafa !important;
-}
-
-html body .tv1-toggle-pw {
-  background: var(--tv1-surface-raised) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: var(--tv1-text) !important;
-  border-radius: 6px;
-  padding: 5px 10px;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  margin-left: 8px;
-  transition: all 160ms ease;
-}
-
-html body .tv1-toggle-pw:hover {
-  background: var(--tv1-red) !important;
-  border-color: var(--tv1-red) !important;
-  color: #ffffff !important;
-}
-
-html body .tv1-field-error {
-  color: #fca5a5 !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-}
-
-html body .tv1-pw-hints {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  padding: 11px 14px;
-  border-radius: 10px;
-  background: var(--tv1-bg-secondary) !important;
-  border: 1px solid var(--tv1-border) !important;
-}
-
-html body .tv1-pw-hint {
-  font-size: 13px !important;
-  color: var(--tv1-text-muted) !important;
-  font-weight: 500 !important;
-}
-
-html body .tv1-pw-hint.is-valid {
-  color: var(--tv1-success) !important;
-}
-
-html body .tv1-form-footer {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--tv1-border) !important;
-  text-align: center;
-  font-size: 14.5px !important;
-  color: var(--tv1-text-muted) !important;
-}
-
-html body .tv1-red-link,
-html body .tv1-gold-link {
-  color: #ff4d57 !important;
-  font-weight: 600 !important;
-  text-decoration: none !important;
-}
-
-html body .tv1-red-link:hover,
-html body .tv1-gold-link:hover {
-  color: var(--tv1-red-hover) !important;
-  text-decoration: underline !important;
-  text-underline-offset: 4px;
-}
-
-/* ==========================================================================
-   6. PROFILE PAGE (BLACK & RED)
-========================================================================== */
-
-html body .tv1-profile-page {
-  align-items: flex-start;
-}
-
-html body .tv1-profile-container {
-  width: 100%;
-  max-width: 1140px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  animation: tv1FadeInUp 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html body .tv1-profile-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding: 28px 32px;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 90% 15%, rgba(229, 9, 20, 0.14), transparent 45%),
-    linear-gradient(135deg, #18181b 0%, #101012 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55) !important;
-}
-
-html body .tv1-profile-banner-main {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-}
-
-html body .tv1-profile-avatar {
-  width: 76px;
-  height: 76px;
-  min-width: 76px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--tv1-red), var(--tv1-red-dark)) !important;
-  color: #ffffff !important;
-  font-size: 28px !important;
-  font-weight: 700 !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 0 4px rgba(229, 9, 20, 0.20) !important;
-}
-
-html body .tv1-profile-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-html body .tv1-profile-name {
-  font-size: 28px !important;
-  font-weight: 700 !important;
-  color: var(--tv1-white) !important;
-  margin-bottom: 4px !important;
-}
-
-html body .tv1-profile-email {
-  font-size: 15px !important;
-  color: var(--tv1-text-muted) !important;
-}
-
-html body .tv1-profile-banner-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* Badges (Active: xanh lá, Blocked: đỏ, Admin: đỏ đậm, User: xám) */
-html body .tv1-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0 !important;
-  white-space: nowrap;
-}
-
-html body .tv1-badge-admin {
-  background: rgba(229, 9, 20, 0.16) !important;
-  border: 1px solid rgba(229, 9, 20, 0.48) !important;
-  color: #ff6b72 !important;
-}
-
-html body .tv1-badge-user {
-  background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  color: #d4d4d8 !important;
-}
-
-html body .tv1-badge-active {
-  background: rgba(34, 197, 94, 0.14) !important;
-  border: 1px solid rgba(34, 197, 94, 0.42) !important;
-  color: #4ade80 !important;
-}
-
-html body .tv1-badge-blocked {
-  background: rgba(239, 68, 68, 0.16) !important;
-  border: 1px solid rgba(239, 68, 68, 0.48) !important;
-  color: #f87171 !important;
-}
-
-/* Overview 4 Cards */
-html body .tv1-profile-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-html body .tv1-overview-card {
-  padding: 20px 22px;
-  border-radius: 14px;
-  background: var(--tv1-surface) !important;
-  border: 1px solid var(--tv1-border) !important;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: border-color 180ms ease, transform 180ms ease;
-}
-
-html body .tv1-overview-card:hover {
-  border-color: var(--tv1-border-red) !important;
-  transform: translateY(-2px);
-}
-
-html body .tv1-overview-label {
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  letter-spacing: 0 !important;
-  color: var(--tv1-text-muted) !important;
-}
-
-html body .tv1-overview-value {
-  font-size: 16px !important;
-  font-weight: 600 !important;
-  color: var(--tv1-white) !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Profile 2 Forms Grid */
-html body .tv1-profile-forms-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-
-html body .tv1-panel-card {
-  padding: 30px;
-  border-radius: 16px;
-  background: var(--tv1-surface) !important;
-  border: 1px solid var(--tv1-border) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
-}
-
-html body .tv1-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--tv1-border) !important;
-}
-
-html body .tv1-panel-kicker {
-  display: block;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0 !important;
-  color: #ff4d57 !important;
-  margin-bottom: 4px;
-}
-
-html body .tv1-panel-header h2 {
-  font-size: 22px !important;
-  font-weight: 700 !important;
-  color: var(--tv1-white) !important;
-}
-
-html body .tv1-panel-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background: var(--tv1-red-soft) !important;
-  border: 1px solid var(--tv1-border-red) !important;
-  color: #ff4d57 !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-}
-
-html body .tv1-field-row-readonly {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-html body .tv1-readonly-pill {
-  padding: 11px 14px;
-  border-radius: 10px;
-  background: var(--tv1-bg-secondary) !important;
-  border: 1px solid var(--tv1-border) !important;
-  font-size: 14px !important;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-html body .tv1-readonly-pill span {
-  color: var(--tv1-text-muted) !important;
-}
-
-html body .tv1-readonly-pill strong {
-  color: var(--tv1-white) !important;
-  font-weight: 600 !important;
-}
-
-/* ==========================================================================
-   7. ADMIN USER MANAGEMENT (BLACK & RED)
-========================================================================== */
-
-html body .tv1-admin-users {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  color: var(--tv1-white) !important;
-  animation: tv1FadeInUp 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html body .tv1-admin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 26px 28px;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 90% 20%, rgba(229, 9, 20, 0.14), transparent 45%),
-    linear-gradient(135deg, #18181b 0%, #101012 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-}
-
-html body .tv1-admin-kicker {
-  display: block;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0 !important;
-  color: #ff4d57 !important;
-  margin-bottom: 6px;
-}
-
-html body .tv1-admin-title {
-  font-size: 28px !important;
-  font-weight: 700 !important;
-  color: var(--tv1-white) !important;
-  margin-bottom: 6px !important;
-}
-
-html body .tv1-admin-subtitle {
-  font-size: 14.5px !important;
-  color: var(--tv1-text-muted) !important;
-}
-
-/* Admin Stats Grid */
-html body .tv1-admin-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-html body .tv1-stat-box {
-  padding: 20px 22px;
-  border-radius: 14px;
-  background: var(--tv1-surface) !important;
-  border: 1px solid var(--tv1-border) !important;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: border-color 180ms ease, transform 180ms ease;
-}
-
-html body .tv1-stat-box:hover {
-  border-color: var(--tv1-border-red) !important;
-  transform: translateY(-2px);
-}
-
-html body .tv1-stat-label {
-  font-size: 13.5px !important;
-  font-weight: 500 !important;
-  letter-spacing: 0 !important;
-  color: var(--tv1-text-muted) !important;
-}
-
-html body .tv1-stat-number {
-  font-size: 30px !important;
-  font-weight: 700 !important;
-  color: var(--tv1-white) !important;
-}
-
-html body .tv1-stat-active .tv1-stat-number {
-  color: var(--tv1-success) !important;
-}
-
-html body .tv1-stat-blocked .tv1-stat-number {
-  color: var(--tv1-error) !important;
-}
-
-html body .tv1-stat-admin .tv1-stat-number {
-  color: var(--tv1-red) !important;
-}
-
-/* Search & Filter Bar */
-html body .tv1-filter-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: var(--tv1-surface) !important;
-  border: 1px solid var(--tv1-border) !important;
-}
-
-html body .tv1-search-box {
-  flex: 1;
-  min-width: 240px;
-  display: flex;
-  align-items: center;
-  background: var(--tv1-bg-secondary) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 10px;
-  padding: 0 14px;
-  height: 46px;
-}
-
-html body .tv1-search-box:focus-within {
-  border-color: var(--tv1-red) !important;
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18) !important;
-}
-
-html body .tv1-search-box input {
-  flex: 1;
-  min-width: 0;
-  background: transparent !important;
-  border: none !important;
-  color: var(--tv1-white) !important;
-  font-size: 14.5px !important;
-}
-
-html body .tv1-search-box input::placeholder {
-  color: #71717a !important;
-}
-
-html body .tv1-clear-search {
-  background: transparent !important;
-  border: none !important;
-  color: var(--tv1-text-muted) !important;
-  font-size: 14px;
-  padding: 4px 6px;
-}
-
-html body .tv1-filter-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-html body .tv1-filter-controls select {
-  height: 46px;
-  padding: 0 14px;
-  border-radius: 10px;
-  background: var(--tv1-bg-secondary) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: var(--tv1-white) !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-}
-
-html body .tv1-filter-controls select:focus {
-  border-color: var(--tv1-red) !important;
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18) !important;
-}
-
-html body .tv1-btn-reset {
-  height: 46px;
-  padding: 0 16px;
-  border-radius: 10px;
-  background: var(--tv1-red-soft) !important;
-  border: 1px solid var(--tv1-border-red) !important;
-  color: #ff6b72 !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-}
-
-html body .tv1-btn-reset:hover {
-  background: var(--tv1-red) !important;
-  border-color: var(--tv1-red) !important;
-  color: #ffffff !important;
-}
-
-/* Table Card */
-html body .tv1-table-card {
-  border-radius: 16px;
-  background: var(--tv1-surface) !important;
-  border: 1px solid var(--tv1-border) !important;
-  overflow: hidden;
-}
-
-html body .tv1-table-responsive {
-  width: 100%;
-  overflow-x: auto;
-}
-
-html body .tv1-table {
-  width: 100%;
-  min-width: 820px;
-  border-collapse: collapse;
-}
-
-html body .tv1-table th {
-  padding: 15px 16px;
-  background: var(--tv1-surface-raised) !important;
-  color: var(--tv1-white) !important;
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  text-align: left;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-}
-
-html body .tv1-table td {
-  padding: 15px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-  color: var(--tv1-text) !important;
-  font-size: 14.5px !important;
-  vertical-align: middle;
-}
-
-html body .tv1-table tbody tr:hover td {
-  background: #222226 !important;
-}
-
-html body .tv1-row-blocked td {
-  background: rgba(239, 68, 68, 0.04) !important;
-}
-
-html body .tv1-td-stt {
-  font-weight: 600 !important;
-  color: var(--tv1-text-muted) !important;
-  width: 56px;
-}
-
-html body .tv1-user-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-html body .tv1-user-mini-avatar {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--tv1-red), var(--tv1-red-dark)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  color: #ffffff !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-html body .tv1-user-cell-name {
-  color: var(--tv1-white) !important;
-  font-weight: 600 !important;
-}
-
-html body .tv1-self-tag {
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--tv1-red-soft) !important;
-  border: 1px solid var(--tv1-border-red) !important;
-  color: #ff6b72 !important;
-  font-size: 11.5px !important;
-  font-weight: 600 !important;
-}
-
-html body .tv1-td-email {
-  color: var(--tv1-text-muted) !important;
-}
-
-html body .tv1-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  transition: all 160ms ease;
-}
-
-html body .tv1-action-lock {
-  background: rgba(239, 68, 68, 0.14) !important;
-  border: 1px solid rgba(239, 68, 68, 0.42) !important;
-  color: #fca5a5 !important;
-}
-
-html body .tv1-action-lock:hover {
-  background: var(--tv1-error) !important;
-  border-color: var(--tv1-error) !important;
-  color: #ffffff !important;
-}
-
-html body .tv1-action-unlock {
-  background: rgba(34, 197, 94, 0.14) !important;
-  border: 1px solid rgba(34, 197, 94, 0.42) !important;
-  color: #86efac !important;
-}
-
-html body .tv1-action-unlock:hover {
-  background: var(--tv1-success) !important;
-  border-color: var(--tv1-success) !important;
-  color: #052e16 !important;
-}
-
-html body .tv1-action-disabled {
-  font-size: 13px !important;
-  color: var(--tv1-text-muted) !important;
-  font-style: italic;
-}
-
-/* Mobile Card List */
-html body .tv1-mobile-user-list {
-  display: none;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-}
-
-html body .tv1-mobile-user-card {
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--tv1-bg-secondary) !important;
-  border: 1px solid var(--tv1-border) !important;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-html body .tv1-mobile-user-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-html body .tv1-mobile-user-meta {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--tv1-text-muted) !important;
-  padding: 10px 0;
-  border-top: 1px solid var(--tv1-border);
-  border-bottom: 1px solid var(--tv1-border);
-}
-
-/* Pagination */
-html body .tv1-pagination-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 16px 20px;
-  background: var(--tv1-bg-secondary) !important;
-  border-top: 1px solid var(--tv1-border) !important;
-}
-
-html body .tv1-pagination-info {
-  font-size: 14px !important;
-  color: var(--tv1-text-muted) !important;
-}
-
-html body .tv1-pagination-info strong {
-  color: var(--tv1-white) !important;
-  font-weight: 600 !important;
-}
-
-html body .tv1-pagination-buttons {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-html body .tv1-page-btn {
-  min-width: 38px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 8px;
-  background: var(--tv1-surface-raised) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: var(--tv1-white) !important;
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  transition: all 160ms ease;
-}
-
-html body .tv1-page-btn:hover:not(:disabled) {
-  border-color: var(--tv1-red) !important;
-  color: #ffffff !important;
-}
-
-html body .tv1-page-btn.is-active {
-  background: var(--tv1-red) !important;
-  border-color: var(--tv1-red) !important;
-  color: #ffffff !important;
-}
-
-/* Empty / Loading / Error States */
-html body .tv1-state-box {
-  padding: 60px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 14px;
-}
-
-html body .tv1-state-box h3 {
-  font-size: 20px !important;
-  color: var(--tv1-white) !important;
-}
-
-html body .tv1-state-box p {
-  font-size: 14.5px !important;
-  color: var(--tv1-text-muted) !important;
-  max-width: 420px;
-}
-
-/* ==========================================================================
-   8. CONFIRMATION MODAL & TOAST (BLACK & RED)
-========================================================================== */
-
-html body .tv1-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(0, 0, 0, 0.80) !important;
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-html body .tv1-modal-card {
-  width: 100%;
-  max-width: 460px;
-  border-radius: 18px;
-  background: var(--tv1-surface) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
-  overflow: hidden;
-  animation: tv1ModalFadeScale 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html body .tv1-modal-header {
-  padding: 24px 24px 16px;
-  border-bottom: 1px solid var(--tv1-border) !important;
-}
-
-html body .tv1-modal-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  margin-bottom: 10px;
-}
-
-html body .tv1-modal-badge.is-danger {
-  background: rgba(239, 68, 68, 0.16) !important;
-  color: #fca5a5 !important;
-}
-
-html body .tv1-modal-badge.is-success {
-  background: rgba(34, 197, 94, 0.16) !important;
-  color: #86efac !important;
-}
-
-html body .tv1-modal-header h3 {
-  font-size: 20px !important;
-  font-weight: 700 !important;
-  color: var(--tv1-white) !important;
-}
-
-html body .tv1-modal-body {
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  font-size: 14.5px !important;
-  color: var(--tv1-text) !important;
-}
-
-html body .tv1-modal-user-summary {
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: var(--tv1-bg-secondary) !important;
-  border: 1px solid var(--tv1-border) !important;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-html body .tv1-modal-user-summary > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
-}
-
-html body .tv1-modal-user-summary span {
-  color: var(--tv1-text-muted) !important;
-}
-
-html body .tv1-modal-user-summary strong {
-  color: var(--tv1-white) !important;
-  font-weight: 600 !important;
-}
-
-html body .tv1-modal-note {
-  font-size: 13.5px !important;
-  color: var(--tv1-text-muted) !important;
-  line-height: 1.55;
-}
-
-html body .tv1-modal-footer {
-  padding: 16px 24px 20px;
-  background: var(--tv1-bg-secondary) !important;
-  border-top: 1px solid var(--tv1-border) !important;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-/* Toast Notification */
-html body .tv1-toast {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  z-index: 1100;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
-  border-radius: 10px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7) !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  max-width: 400px;
-  animation: tv1ToastSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html body .tv1-toast-success {
-  background: #101f16 !important;
-  border: 1px solid var(--tv1-success) !important;
-  color: #dcfce7 !important;
-}
-
-html body .tv1-toast-error {
-  background: #221113 !important;
-  border: 1px solid var(--tv1-error) !important;
-  color: #fee2e2 !important;
-}
-
-/* ==========================================================================
-   9. RESPONSIVE BREAKPOINTS
-========================================================================== */
-
-@media (max-width: 1024px) {
-  html body .tv1-auth-split {
-    grid-template-columns: 1fr;
-    max-width: 560px;
-  }
-
-  html body .tv1-hero-panel {
-    padding: 32px 30px;
-    border-right: none !important;
-    border-bottom: 1px solid var(--tv1-border) !important;
-  }
-
-  html body .tv1-hero-heading {
-    font-size: 32px !important;
-  }
-
-  html body .tv1-profile-overview-grid,
-  html body .tv1-admin-stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  html body .tv1-profile-forms-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  html body .tv1-cinema-page {
-    padding: 20px 12px;
-  }
-
-  html body .tv1-form-panel {
-    padding: 28px 22px;
-  }
-
-  html body .tv1-form-row {
-    grid-template-columns: 1fr;
-  }
-
-  html body .tv1-profile-banner {
-    padding: 22px 20px;
-  }
-
-  html body .tv1-profile-banner-main {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  html body .tv1-filter-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  html body .tv1-search-box {
-    min-width: 100%;
-  }
-
-  html body .tv1-filter-controls {
-    width: 100%;
-  }
-
-  html body .tv1-filter-controls select {
-    flex: 1;
-    min-width: 135px;
-  }
-
-  html body .tv1-table-responsive {
-    display: none;
-  }
-
-  html body .tv1-mobile-user-list {
-    display: flex;
-  }
-}
-
-@media (max-width: 480px) {
-  html body .tv1-hero-panel {
-    padding: 24px 18px;
-  }
-
-  html body .tv1-form-panel {
-    padding: 24px 18px;
-  }
-
-  html body .tv1-profile-overview-grid,
-  html body .tv1-admin-stats-grid,
-  html body .tv1-field-row-readonly {
-    grid-template-columns: 1fr;
-  }
-
-  html body .tv1-panel-card {
-    padding: 22px 18px;
-  }
+  border-color: rgba(255, 31, 45, 0.22);
+  border-top-color: var(--tv1-primary);
 }

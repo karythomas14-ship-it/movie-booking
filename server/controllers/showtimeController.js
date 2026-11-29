@@ -7,26 +7,35 @@ const Showtime = require("../models/Showtime");
 const Room = require("../models/Room");
 const {
   VIP_MULTIPLIER,
+  COUPLE_MULTIPLIER,
   roundPrice,
   parseSeatCode,
+  seatCol,
+  seatSpan,
   buildShowtimeSeats,
   effectiveSeatStatus,
   summarizeSeats,
   hasActiveSeats,
 } = require("../utils/seatUtils");
+const { sendSuccess, sendError } = require("../utils/apiResponse");
+const { resolvePrices, loadActiveRules, vnParts } = require("../services/pricingService");
+const realtime = require("../realtime");
 
 // Khoảng nghỉ dọn phòng giữa hai suất liên tiếp (phút). Đặt 0 nếu không cần.
 const CLEANING_BUFFER_MINUTES = 15;
 const MINUTE = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE;
 const VN_OFFSET = "+07:00"; // Lọc theo ngày tính theo giờ Việt Nam
+const MAX_BULK_SHOWTIMES = 300; // tối đa số suất chiếu tạo trong 1 lần hàng loạt
+const MAX_BULK_DAYS = 31;
 
 // ---------- Helper chung ----------
+// Mọi API trả cùng dạng { success, message, data } (quy ước của nhóm trưởng, xem utils/apiResponse.js)
 
-const ok = (res, message, data, status = 200) =>
-  res.status(status).json({ success: true, message, data });
+const ok = (res, message, data, status = 200) => sendSuccess(res, data, message, status);
 
 const fail = (res, status, message, errors = []) =>
-  res.status(status).json({ success: false, message, errors });
+  sendError(res, message, status, errors && errors.length ? errors : null);
 
 const isValidId = (id) => mongoose.isValidObjectId(id);
 
@@ -51,7 +60,7 @@ const buildPopulate = () => {
     });
   }
   if (getOptionalModel("Cinema")) {
-    populate.push({ path: "cinemaId", select: "name address city" });
+    populate.push({ path: "cinemaId", select: "name address city phone latitude longitude" });
   }
   return populate;
 };
@@ -80,6 +89,7 @@ const serializeShowtime = (showtime, now = new Date()) => {
     cinema: populatedOrNull(cinemaId),
     room: populatedOrNull(roomId),
     vipPrice: seats.find((seat) => seat.type === "vip")?.price ?? null,
+    couplePrice: seats.find((seat) => seat.type === "couple")?.price ?? null,
     totalSeats: summary.total,
     availableSeats: summary.available,
     heldSeats: summary.held,
@@ -137,9 +147,10 @@ const resolveMovie = async (movieId, fallbackDuration) => {
 
 // ---------- GET /api/showtimes (Public) ----------
 // Query: movieId, cinemaId, roomId, date=YYYY-MM-DD, upcoming=true, status=active|cancelled|all
+//        from=YYYY-MM-DD&to=YYYY-MM-DD (khoảng ngày, gồm cả ngày `to` - dùng cho lịch tuần)
 const getShowtimes = async (req, res) => {
   try {
-    const { movieId, cinemaId, roomId, date, upcoming, status = "active" } = req.query;
+    const { movieId, cinemaId, roomId, date, from, to, upcoming, status = "active" } = req.query;
     const filter = {};
 
     for (const [key, value] of Object.entries({ movieId, cinemaId, roomId })) {
@@ -165,6 +176,23 @@ const getShowtimes = async (req, res) => {
       if (Number.isNaN(dayStart.getTime())) return fail(res, 400, "date không hợp lệ");
       range.$gte = dayStart;
       range.$lt = new Date(dayStart.getTime() + 24 * 60 * MINUTE);
+    }
+    if (from || to) {
+      for (const [key, value] of Object.entries({ from, to })) {
+        if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          return fail(res, 400, `${key} phải có dạng YYYY-MM-DD`);
+        }
+      }
+      if (from) {
+        const fromStart = new Date(`${from}T00:00:00${VN_OFFSET}`);
+        if (Number.isNaN(fromStart.getTime())) return fail(res, 400, "from không hợp lệ");
+        range.$gte = fromStart;
+      }
+      if (to) {
+        const toStart = new Date(`${to}T00:00:00${VN_OFFSET}`);
+        if (Number.isNaN(toStart.getTime())) return fail(res, 400, "to không hợp lệ");
+        range.$lt = new Date(toStart.getTime() + DAY_MS);
+      }
     }
     if (upcoming === "true") {
       const now = new Date();
@@ -214,20 +242,25 @@ const getShowtimeSeats = async (req, res) => {
     const now = new Date();
     const info = serializeShowtime(showtime, now);
 
+    // col = cột bắt đầu trên lưới, span = số cột chiếm (ghế đôi = 2). Suất cũ chưa có col thì col = số ghế.
     const seats = showtime.seats.map((seat) => {
       const { row, number } = parseSeatCode(seat.seatCode);
       return {
         seatCode: seat.seatCode,
         row,
         number,
+        col: seatCol({ col: seat.col, number }),
+        span: seatSpan(seat.type),
         type: seat.type,
         price: seat.price,
         status: effectiveSeatStatus(seat, now),
       };
     });
+    const totalCols = seats.reduce((max, seat) => Math.max(max, seat.col + seat.span - 1), 0);
 
     return ok(res, "Get showtime seats successfully", {
       showtimeId: info._id,
+      totalCols,
       status: info.status,
       startTime: info.startTime,
       endTime: info.endTime,
@@ -244,11 +277,21 @@ const getShowtimeSeats = async (req, res) => {
 };
 
 // ---------- POST /api/showtimes (Admin) ----------
-// Body: { movieId, roomId, startTime, price, vipPrice? }
+// Body: { movieId, roomId, startTime, price?, vipPrice?, couplePrice? }
+// Không gửi price thì giá tự tính theo bảng giá (PriceRule) của rạp/phòng/giờ chiếu đó.
 const createShowtime = async (req, res) => {
   try {
-    const { movieId, roomId, cinemaId, startTime, price, vipPrice, duration, endTime } =
-      req.body;
+    const {
+      movieId,
+      roomId,
+      cinemaId,
+      startTime,
+      price,
+      vipPrice,
+      couplePrice,
+      duration,
+      endTime,
+    } = req.body;
 
     if (!isValidId(movieId)) return fail(res, 400, "movieId không hợp lệ");
     if (!isValidId(roomId)) return fail(res, 400, "roomId không hợp lệ");
@@ -259,10 +302,19 @@ const createShowtime = async (req, res) => {
       return fail(res, 400, "Giờ bắt đầu phải ở tương lai");
     }
 
-    const basePrice = parsePrice(price);
-    if (!basePrice) return fail(res, 400, "Giá vé phải là số lớn hơn 0");
-    if (vipPrice !== undefined && vipPrice !== "" && !parsePrice(vipPrice)) {
+    const hasPrice = price !== undefined && price !== null && price !== "";
+    const basePrice = hasPrice ? parsePrice(price) : null;
+    if (hasPrice && !basePrice) return fail(res, 400, "Giá vé phải là số lớn hơn 0");
+    if (vipPrice !== undefined && vipPrice !== "" && vipPrice !== null && !parsePrice(vipPrice)) {
       return fail(res, 400, "Giá ghế VIP phải là số lớn hơn 0");
+    }
+    if (
+      couplePrice !== undefined &&
+      couplePrice !== "" &&
+      couplePrice !== null &&
+      !parsePrice(couplePrice)
+    ) {
+      return fail(res, 400, "Giá ghế đôi phải là số lớn hơn 0");
     }
 
     const room = await Room.findById(roomId);
@@ -289,18 +341,260 @@ const createShowtime = async (req, res) => {
     const conflict = await findConflict({ roomId, startTime: start, endTime: end });
     if (conflict) return fail(res, 409, conflictMessage(conflict));
 
+    // Giá: admin nhập tay thì dùng giá đó, không thì lấy theo bảng giá
+    let prices;
+    if (basePrice) {
+      prices = { standard: basePrice, vip: vipPrice, couple: couplePrice };
+    } else {
+      const rules = await loadActiveRules(room.cinemaId);
+      const quoted = resolvePrices(rules, {
+        cinemaId: room.cinemaId,
+        roomType: room.roomType,
+        startTime: start,
+      });
+      prices = {
+        standard: quoted.standard,
+        vip: parsePrice(vipPrice) || quoted.vip,
+        couple: parsePrice(couplePrice) || quoted.couple,
+      };
+    }
+
     const showtime = await Showtime.create({
       movieId,
       cinemaId: room.cinemaId,
       roomId,
       startTime: start,
       endTime: end,
-      price: basePrice,
-      seats: buildShowtimeSeats(room.seats, basePrice, vipPrice),
+      price: prices.standard,
+      seats: buildShowtimeSeats(room.seats, prices.standard, prices.vip, prices.couple),
     });
 
     const created = await Showtime.findById(showtime._id).populate(buildPopulate());
     return ok(res, "Showtime created successfully", serializeShowtime(created), 201);
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
+
+// ---------- POST /api/showtimes/bulk (Admin) ----------
+// Tạo nhiều suất chiếu một lần: nhiều phòng x nhiều ngày x nhiều giờ.
+// Body: {
+//   movieId, roomIds: [..], dateFrom: "YYYY-MM-DD", dateTo: "YYYY-MM-DD",
+//   times: ["09:00", "12:30", ...],       // giờ bắt đầu (giờ Việt Nam)
+//   daysOfWeek?: [0..6],                  // chỉ tạo vào các thứ này (0 = CN); bỏ trống = mọi ngày
+//   price?, vipPrice?, couplePrice?,      // bỏ trống = tự tính theo bảng giá
+//   dryRun?: true                         // chỉ xem trước, không ghi vào DB
+// }
+// Suất bị trùng giờ / đã qua giờ sẽ được BỎ QUA (kèm lý do), các suất còn lại vẫn được tạo.
+const HH_MM = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+const vnDateKey = (ms) => new Date(ms + 7 * 60 * MINUTE).toISOString().slice(0, 10);
+
+const overlapsRange = (list, start, end) => {
+  const buffer = CLEANING_BUFFER_MINUTES * MINUTE;
+  return list.some(
+    (item) =>
+      item.startTime.getTime() < end.getTime() + buffer &&
+      item.endTime.getTime() > start.getTime() - buffer
+  );
+};
+
+const createShowtimesBulk = async (req, res) => {
+  try {
+    const {
+      movieId,
+      roomIds,
+      dateFrom,
+      dateTo,
+      times,
+      daysOfWeek,
+      price,
+      vipPrice,
+      couplePrice,
+      duration,
+      dryRun,
+    } = req.body || {};
+
+    if (!isValidId(movieId)) return fail(res, 400, "movieId không hợp lệ");
+
+    const roomIdList = Array.isArray(roomIds) ? [...new Set(roomIds.map(String))] : [];
+    if (roomIdList.length === 0) return fail(res, 400, "Vui lòng chọn ít nhất 1 phòng chiếu");
+    if (roomIdList.length > 20 || !roomIdList.every(isValidId)) {
+      return fail(res, 400, "Danh sách phòng không hợp lệ");
+    }
+
+    for (const [key, value] of Object.entries({ dateFrom, dateTo })) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) {
+        return fail(res, 400, `${key} phải có dạng YYYY-MM-DD`);
+      }
+    }
+    const rangeStart = new Date(`${dateFrom}T00:00:00${VN_OFFSET}`);
+    const rangeEnd = new Date(`${dateTo}T00:00:00${VN_OFFSET}`);
+    if (Number.isNaN(rangeStart.getTime()) || Number.isNaN(rangeEnd.getTime())) {
+      return fail(res, 400, "Ngày không hợp lệ");
+    }
+    const dayCount = Math.round((rangeEnd - rangeStart) / DAY_MS) + 1;
+    if (dayCount < 1) return fail(res, 400, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu");
+    if (dayCount > MAX_BULK_DAYS) return fail(res, 400, `Chỉ được tạo tối đa ${MAX_BULK_DAYS} ngày một lần`);
+
+    const timeList = Array.isArray(times) ? [...new Set(times.map(String))].sort() : [];
+    if (timeList.length === 0) return fail(res, 400, "Vui lòng nhập ít nhất 1 giờ chiếu");
+    if (timeList.length > 20 || !timeList.every((t) => HH_MM.test(t))) {
+      return fail(res, 400, "Giờ chiếu phải có dạng HH:mm (tối đa 20 giờ)");
+    }
+
+    let dayFilter = null;
+    if (Array.isArray(daysOfWeek) && daysOfWeek.length > 0) {
+      dayFilter = new Set(daysOfWeek.map(Number));
+      if ([...dayFilter].some((d) => !Number.isInteger(d) || d < 0 || d > 6)) {
+        return fail(res, 400, "daysOfWeek chỉ nhận số từ 0 (CN) đến 6 (T7)");
+      }
+    }
+
+    const hasPrice = price !== undefined && price !== null && price !== "";
+    const basePrice = hasPrice ? parsePrice(price) : null;
+    if (hasPrice && !basePrice) return fail(res, 400, "Giá vé phải là số lớn hơn 0");
+    for (const [label, value] of [["VIP", vipPrice], ["đôi", couplePrice]]) {
+      if (value !== undefined && value !== null && value !== "" && !parsePrice(value)) {
+        return fail(res, 400, `Giá ghế ${label} phải là số lớn hơn 0`);
+      }
+    }
+
+    // Phòng
+    const rooms = await Room.find({ _id: { $in: roomIdList } });
+    if (rooms.length !== roomIdList.length) return fail(res, 404, "Có phòng chiếu không tồn tại");
+    for (const room of rooms) {
+      if (room.status !== "active") return fail(res, 400, `Phòng ${room.name} đang ngừng hoạt động`);
+      if (room.seats.length === 0) return fail(res, 400, `Phòng ${room.name} chưa có sơ đồ ghế`);
+    }
+
+    // Phim + thời lượng
+    const resolved = await resolveMovie(movieId, duration);
+    if (resolved.error) return fail(res, resolved.error.status, resolved.error.message);
+    if (!resolved.duration) return fail(res, 400, "Không xác định được thời lượng phim");
+
+    // Các suất đang có trong khoảng ngày này của những phòng đã chọn (để kiểm tra trùng giờ, 1 truy vấn)
+    const buffer = CLEANING_BUFFER_MINUTES * MINUTE;
+    const existing = await Showtime.find({
+      roomId: { $in: roomIdList },
+      status: "active",
+      startTime: { $lt: new Date(rangeEnd.getTime() + DAY_MS + buffer) },
+      endTime: { $gt: new Date(rangeStart.getTime() - buffer) },
+    }).select("roomId startTime endTime");
+
+    const busy = new Map(roomIdList.map((id) => [id, []]));
+    existing.forEach((item) => busy.get(String(item.roomId))?.push(item));
+
+    const rules = basePrice ? [] : await loadActiveRules();
+    const now = Date.now();
+    const planned = [];
+    const skipped = [];
+
+    for (let d = 0; d < dayCount; d += 1) {
+      const dateKey = vnDateKey(rangeStart.getTime() + d * DAY_MS);
+
+      for (const room of rooms) {
+        for (const time of timeList) {
+          const start = new Date(`${dateKey}T${time}:00${VN_OFFSET}`);
+          if (dayFilter && !dayFilter.has(vnParts(start).day)) continue; // không thuộc thứ đã chọn: bỏ qua im lặng
+
+          const end = new Date(start.getTime() + resolved.duration * MINUTE);
+          const base = { roomId: String(room._id), roomName: room.name, startTime: start, endTime: end };
+
+          if (start.getTime() < now - MINUTE) {
+            skipped.push({ ...base, reason: "Đã qua giờ chiếu" });
+            continue;
+          }
+          const list = busy.get(String(room._id));
+          if (overlapsRange(list, start, end)) {
+            skipped.push({ ...base, reason: "Trùng giờ với suất chiếu khác trong phòng" });
+            continue;
+          }
+
+          let prices;
+          if (basePrice) {
+            prices = { standard: basePrice, vip: vipPrice, couple: couplePrice };
+          } else {
+            const quoted = resolvePrices(rules, {
+              cinemaId: room.cinemaId,
+              roomType: room.roomType,
+              startTime: start,
+            });
+            prices = {
+              standard: quoted.standard,
+              vip: parsePrice(vipPrice) || quoted.vip,
+              couple: parsePrice(couplePrice) || quoted.couple,
+            };
+          }
+
+          list.push({ startTime: start, endTime: end }); // để các suất sau trong lượt này không đè lên
+          planned.push({ ...base, room, prices });
+        }
+      }
+    }
+
+    if (planned.length > MAX_BULK_SHOWTIMES) {
+      return fail(
+        res,
+        400,
+        `Sẽ tạo ${planned.length} suất, vượt giới hạn ${MAX_BULK_SHOWTIMES} suất mỗi lần. Hãy chia nhỏ khoảng ngày.`
+      );
+    }
+
+    const summarize = (items) =>
+      items.map(({ roomId, roomName, startTime, endTime, reason, prices }) => ({
+        roomId,
+        roomName,
+        startTime,
+        endTime,
+        ...(reason ? { reason } : {}),
+        ...(prices ? { price: prices.standard } : {}),
+      }));
+
+    if (dryRun === true || dryRun === "true") {
+      return ok(res, "Xem trước tạo suất chiếu hàng loạt", {
+        dryRun: true,
+        created: 0,
+        plannedCount: planned.length,
+        skippedCount: skipped.length,
+        planned: summarize(planned),
+        skipped: summarize(skipped),
+      });
+    }
+
+    if (planned.length === 0) {
+      return ok(res, "Không có suất chiếu nào được tạo", {
+        dryRun: false,
+        created: 0,
+        plannedCount: 0,
+        skippedCount: skipped.length,
+        skipped: summarize(skipped),
+      });
+    }
+
+    const docs = planned.map(({ room, startTime, endTime, prices }) => ({
+      movieId,
+      cinemaId: room.cinemaId,
+      roomId: room._id,
+      startTime,
+      endTime,
+      price: prices.standard,
+      seats: buildShowtimeSeats(room.seats, prices.standard, prices.vip, prices.couple),
+    }));
+    await Showtime.insertMany(docs);
+
+    return ok(
+      res,
+      `Đã tạo ${docs.length} suất chiếu`,
+      {
+        dryRun: false,
+        created: docs.length,
+        plannedCount: planned.length,
+        skippedCount: skipped.length,
+        skipped: summarize(skipped),
+      },
+      201
+    );
   } catch (error) {
     return handleError(res, error);
   }
@@ -316,7 +610,8 @@ const updateShowtime = async (req, res) => {
     const showtime = await Showtime.findById(req.params.id);
     if (!showtime) return fail(res, 404, "Không tìm thấy suất chiếu");
 
-    const { movieId, roomId, startTime, price, vipPrice, status } = req.body;
+    const { movieId, roomId, startTime, price, vipPrice, couplePrice, status } = req.body;
+    const statusSnapshot = showtime.status; // để biết có đổi trạng thái hủy/mở lại không
     const locked = hasActiveSeats(showtime.seats);
 
     const movieChanged = movieId !== undefined && String(movieId) !== String(showtime.movieId);
@@ -344,11 +639,18 @@ const updateShowtime = async (req, res) => {
       showtime.price = parsed;
     }
     let newVipPrice = null;
-    if (vipPrice !== undefined && vipPrice !== "") {
+    if (vipPrice !== undefined && vipPrice !== "" && vipPrice !== null) {
       newVipPrice = parsePrice(vipPrice);
       if (!newVipPrice) return fail(res, 400, "Giá ghế VIP phải là số lớn hơn 0");
     } else if (priceChanged) {
       newVipPrice = roundPrice(showtime.price * VIP_MULTIPLIER);
+    }
+    let newCouplePrice = null;
+    if (couplePrice !== undefined && couplePrice !== "" && couplePrice !== null) {
+      newCouplePrice = parsePrice(couplePrice);
+      if (!newCouplePrice) return fail(res, 400, "Giá ghế đôi phải là số lớn hơn 0");
+    } else if (priceChanged) {
+      newCouplePrice = roundPrice(showtime.price * COUPLE_MULTIPLIER);
     }
 
     if (status !== undefined && !["active", "cancelled"].includes(status)) {
@@ -401,21 +703,26 @@ const updateShowtime = async (req, res) => {
       showtime.seats = buildShowtimeSeats(
         room.seats,
         showtime.price,
-        newVipPrice !== null ? newVipPrice : undefined
+        newVipPrice !== null ? newVipPrice : undefined,
+        newCouplePrice !== null ? newCouplePrice : undefined
       );
-    } else if (priceChanged || newVipPrice !== null) {
+    } else if (priceChanged || newVipPrice !== null || newCouplePrice !== null) {
       // Chỉ cập nhật giá cho ghế còn trống, ghế đã đặt/giữ giữ nguyên giá cũ
       showtime.seats.forEach((seat) => {
         if (seat.status !== "available") return;
         if (seat.type === "vip") {
           if (newVipPrice !== null) seat.price = newVipPrice;
+        } else if (seat.type === "couple") {
+          if (newCouplePrice !== null) seat.price = newCouplePrice;
         } else if (priceChanged) {
           seat.price = showtime.price;
         }
       });
     }
 
+    const statusBefore = statusSnapshot;
     await showtime.save();
+    if (showtime.status !== statusBefore) realtime.emitShowtimeStatus(showtime._id, showtime.status);
 
     const updated = await Showtime.findById(showtime._id).populate(buildPopulate());
     return ok(res, "Showtime updated successfully", serializeShowtime(updated));
@@ -439,6 +746,7 @@ const deleteShowtime = async (req, res) => {
     const summary = summarizeSeats(showtime.seats);
     showtime.status = "cancelled";
     await showtime.save();
+    realtime.emitShowtimeStatus(showtime._id, "cancelled"); // người đang xem sơ đồ ghế bị khóa lại ngay
 
     return ok(res, "Showtime cancelled successfully", {
       showtimeId: String(showtime._id),
@@ -457,6 +765,7 @@ module.exports = {
   getShowtimeById,
   getShowtimeSeats,
   createShowtime,
+  createShowtimesBulk,
   updateShowtime,
   deleteShowtime,
 };

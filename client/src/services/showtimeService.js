@@ -24,11 +24,14 @@ const cleanParams = (params = {}) =>
   );
 
 // Lấy thông báo lỗi dễ đọc từ response của backend
-export const getErrorMessage = (error, fallback = "Đã có lỗi xảy ra") =>
-  error?.response?.data?.errors?.[0] ||
-  error?.response?.data?.message ||
-  error?.message ||
-  fallback;
+// Backend trả { success, message, data }; khi lỗi, data có thể là mảng chi tiết lỗi.
+export const getErrorMessage = (error, fallback = "Đã có lỗi xảy ra") => {
+  const body = error?.response?.data;
+  const detail = Array.isArray(body?.data) ? body.data[0] : body?.errors?.[0];
+  // message chung chung thì ưu tiên chi tiết lỗi cụ thể
+  if (body?.message && body.message !== "Dữ liệu không hợp lệ") return body.message;
+  return detail || body?.message || error?.message || fallback;
+};
 
 // Dữ liệu danh sách có thể là mảng hoặc { movies: [...] } tùy TV2 viết
 const toArray = (data) => {
@@ -68,6 +71,41 @@ export const updateShowtime = async (id, payload) => {
 
 export const cancelShowtime = async (id) => {
   const res = await api.delete(`/showtimes/${id}`, authConfig());
+  return res.data.data;
+};
+
+// Tạo hàng loạt. payload.dryRun = true -> chỉ xem trước, không ghi DB
+export const createShowtimesBulk = async (payload) => {
+  const res = await api.post("/showtimes/bulk", payload, authConfig());
+  return res.data.data;
+};
+
+// ---------------- BẢNG GIÁ ----------------
+
+// Trả { items, pagination } (phân trang kiểu apiResponse của nhóm trưởng)
+export const getPriceRules = async (params) => {
+  const res = await api.get("/pricing", authConfig(cleanParams(params)));
+  return res.data.data;
+};
+
+export const createPriceRule = async (payload) => {
+  const res = await api.post("/pricing", payload, authConfig());
+  return res.data.data;
+};
+
+export const updatePriceRule = async (id, payload) => {
+  const res = await api.put(`/pricing/${id}`, payload, authConfig());
+  return res.data.data;
+};
+
+export const deletePriceRule = async (id) => {
+  const res = await api.delete(`/pricing/${id}`, authConfig());
+  return res.data.data;
+};
+
+// Giá theo bảng giá cho 1 phòng + giờ chiếu: { standard, vip, couple, rule }
+export const quotePrice = async (params) => {
+  const res = await api.get("/pricing/quote", authConfig(cleanParams(params)));
   return res.data.data;
 };
 

@@ -22,6 +22,9 @@ const cinemaSchema = new mongoose.Schema(
       required: [true, 'Số điện thoại là bắt buộc'],
       trim: true,
     },
+    // Vị trí rạp (tuỳ chọn) - dùng để mở bản đồ và tính khoảng cách "Gần tôi"
+    latitude: { type: Number, min: -90, max: 90, default: null },
+    longitude: { type: Number, min: -180, max: 180, default: null },
     status: {
       type: String,
       required: [true, 'Trạng thái rạp là bắt buộc'],

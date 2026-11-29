@@ -16,8 +16,6 @@
   --cm-green-border: rgba(34, 197, 94, 0.3);
   --cm-gray-bg: rgba(161, 161, 170, 0.12);
   --cm-gray-border: rgba(161, 161, 170, 0.3);
-  --cm-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
   --cm-radius: 8px;
   --cm-radius-sm: 6px;
   --cm-transition: 0.2s ease;
@@ -28,7 +26,6 @@
   min-height: 100vh;
   background: var(--cm-bg);
   color: var(--cm-text);
-  font-family: var(--cm-font);
   padding: 32px 40px;
   box-sizing: border-box;
 }
@@ -45,7 +42,7 @@
 
 .cm-header__title {
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   margin: 0;
   letter-spacing: -0.3px;
 }
@@ -57,7 +54,6 @@
   padding: 10px 20px;
   font-size: 14px;
   font-weight: 600;
-  font-family: var(--cm-font);
   border-radius: var(--cm-radius-sm);
   cursor: pointer;
   transition: background var(--cm-transition), border-color var(--cm-transition),
@@ -336,7 +332,6 @@
   width: 100%;
   padding: 10px 14px;
   font-size: 14px;
-  font-family: var(--cm-font);
   color: var(--cm-text);
   background: var(--cm-bg);
   border: 1px solid var(--cm-border);

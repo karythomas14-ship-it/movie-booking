@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Loading from "../../components/Loading";
@@ -7,8 +7,10 @@ import {
   getErrorMessage,
   getMyBookings,
 } from "../../services/bookingService";
+import Notice from "./Notice";
 import {
   CANCEL_BEFORE_HOURS,
+  PAYMENT_STATUS_LABEL,
   STATUS_LABEL,
   canCancelBooking,
   formatDateTime,
@@ -28,17 +30,15 @@ function BookingHistory() {
   const [bookings, setBookings] = useState([]);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       setBookings(await getMyBookings({ status }));
-      setError("");
     } catch (err) {
-      setError(getErrorMessage(err, "Không tải được lịch sử đặt vé"));
+      setNotice({ type: "error", text: getErrorMessage(err, "Không tải được lịch sử đặt vé") });
     } finally {
       setLoading(false);
     }
@@ -51,19 +51,18 @@ function BookingHistory() {
   const handleCancel = async (booking) => {
     const warning =
       booking.status === "confirmed"
-        ? `Hủy vé ${booking.ticketCode}? Chỉ hủy được trước giờ chiếu ít nhất ${CANCEL_BEFORE_HOURS} giờ.`
+        ? `Hủy vé ${booking.ticketCode} và hoàn tiền? Chỉ hủy được trước giờ chiếu ít nhất ${CANCEL_BEFORE_HOURS} giờ.`
         : `Hủy đơn ${booking.ticketCode}?`;
     if (!window.confirm(warning)) return;
 
     setBusyId(booking._id);
-    setError("");
-    setMessage("");
+    setNotice(null);
     try {
-      await cancelBooking(booking._id);
-      setMessage(`Đã hủy đơn ${booking.ticketCode}.`);
+      const res = await cancelBooking(booking._id);
+      setNotice({ type: "success", text: `${res.message} (${booking.ticketCode}).` });
       await load();
     } catch (err) {
-      setError(getErrorMessage(err, "Không hủy được đơn"));
+      setNotice({ type: "error", text: getErrorMessage(err, "Không hủy được đơn") });
     } finally {
       setBusyId(null);
     }
@@ -86,8 +85,7 @@ function BookingHistory() {
         ))}
       </div>
 
-      {error && <div className="tv4-alert tv4-alert-error">{error}</div>}
-      {message && <div className="tv4-alert tv4-alert-success">{message}</div>}
+      {notice && <Notice type={notice.type} onClose={() => setNotice(null)}>{notice.text}</Notice>}
 
       {loading ? (
         <Loading text="Đang tải lịch sử đặt vé..." />
@@ -99,6 +97,7 @@ function BookingHistory() {
         <div className="tv4-list">
           {bookings.map((booking) => {
             const showtime = booking.showtime || {};
+            const refunded = booking.payment?.status === "refunded";
             return (
               <div key={booking._id} className="tv4-card tv4-history-item">
                 <div className="tv4-card-head">
@@ -130,10 +129,40 @@ function BookingHistory() {
                     ))}
                   </span>
                 </div>
+                {booking.combos.length > 0 && (
+                  <div className="tv4-row">
+                    <span className="tv4-muted">Combo</span>
+                    <span>{booking.combos.map((c) => `${c.name} × ${c.quantity}`).join(", ")}</span>
+                  </div>
+                )}
+                {booking.discountAmount > 0 && (
+                  <div className="tv4-row">
+                    <span className="tv4-muted">Mã {booking.voucherCode}</span>
+                    <span className="tv4-discount">-{formatPrice(booking.discountAmount)}</span>
+                  </div>
+                )}
                 <div className="tv4-row">
                   <span className="tv4-muted">Ngày đặt</span>
                   <span>{formatDateTime(booking.createdAt)}</span>
                 </div>
+                {booking.payment && (
+                  <div className="tv4-row">
+                    <span className="tv4-muted">Thanh toán</span>
+                    <span>{PAYMENT_STATUS_LABEL[booking.payment.status] || booking.payment.status}</span>
+                  </div>
+                )}
+                {booking.pointsEarned > 0 && (
+                  <div className="tv4-row">
+                    <span className="tv4-muted">Điểm tích lũy</span>
+                    <span>+{booking.pointsEarned} điểm</span>
+                  </div>
+                )}
+                {refunded && (
+                  <div className="tv4-row">
+                    <span className="tv4-muted">Đã hoàn tiền</span>
+                    <strong>{formatPrice(booking.refundedAmount)}</strong>
+                  </div>
+                )}
                 <div className="tv4-row tv4-total">
                   <span>Tổng tiền</span>
                   <strong>{formatPrice(booking.totalAmount)}</strong>
@@ -142,7 +171,7 @@ function BookingHistory() {
                 <div className="tv4-actions">
                   {booking.status === "confirmed" && (
                     <Link to={`/tickets/${booking._id}`} className="btn btn-primary">
-                      Xem vé
+                      Xem vé / QR
                     </Link>
                   )}
                   {booking.status === "pending_payment" && (
@@ -171,4 +200,3 @@ function BookingHistory() {
 }
 
 export default BookingHistory;
-

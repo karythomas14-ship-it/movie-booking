@@ -1,8 +1,11 @@
 /* =====================================================
    1. ROOT VARIABLES
 ===================================================== */
- 
+
 :root {
+  --font-primary: "Be Vietnam Pro", sans-serif;
+  --font-heading: "Anton", sans-serif;
+
   --primary: #e50914;
   --primary-hover: #ff2935;
   --primary-dark: #3b1015;
@@ -43,9 +46,42 @@ body {
   min-height: 100vh;
   background: var(--bg-main);
   color: var(--text-primary);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-primary);
   font-size: 14px;
   line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+.hero-title,
+.section-title,
+.page-title,
+.tv1-hero-slide-title,
+.tv1-section-title,
+.tv1-subpage-title,
+.tv1-account-page-title,
+.tv1-neon-form-title,
+.tv1-visual-heading,
+.ml-hero-title,
+.cl-hero-title,
+.md-title,
+.mm-header__title,
+.cm-header__title,
+.tv2-page__title {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.ml-card-title,
+.tv1-home-movie-title,
+.cs-movie-title h3,
+.tv3-movie-title h3 {
+  font-family: var(--font-primary);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
  
 #root {
@@ -63,6 +99,22 @@ textarea {
  
 button {
   cursor: pointer;
+}
+
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+[role="button"],
+[class*="btn"] {
+  font-family: var(--font-primary);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+nav a {
+  font-weight: 600;
 }
  
 a {
@@ -140,7 +192,8 @@ select {
   color: var(--primary);
   background: #351014;
   border-radius: 20px;
-  font-weight: bold;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   transition: var(--transition);
 }
  
@@ -185,8 +238,9 @@ select {
 }
  
 .header-logo-text {
+  font-family: "Bungee", sans-serif;
   font-size: 19px;
-  font-weight: 800;
+  font-weight: 400;
 }
  
 .header-logo-text span {
@@ -306,6 +360,17 @@ select {
   font-size: 13px;
   transition: var(--transition);
 }
+
+.navbar-container .nav-left > a,
+.navbar-container .nav-right > a,
+.navbar-container .cs-menu-btn {
+  font-family: var(--font-primary);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-transform: none;
+}
  
 .navbar a:hover,
 .navbar a.active {
@@ -340,8 +405,9 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
+  font-family: "Bungee", sans-serif;
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 400;
 }
  
 .footer-logo > span:first-child {
@@ -748,7 +814,8 @@ button:disabled {
   color: white;
   text-align: center;
   font-size: 12px;
-  font-weight: bold;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   transition: var(--transition);
 }
  
@@ -811,6 +878,8 @@ button:disabled {
  
 .admin-layout .admin-brand h2 {
   margin: 0 0 5px;
+  font-family: "Bungee", sans-serif;
+  font-weight: 400;
   color: white;
   font-size: 15px;
 }
@@ -989,7 +1058,7 @@ button:disabled {
   margin: 0;
   color: white;
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 400;
 }
  
 .admin-layout .admin-topbar > span {

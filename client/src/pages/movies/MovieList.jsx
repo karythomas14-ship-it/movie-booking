@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getMoviesByStatus, searchMovies } from "../../services/movieService";
+import GenreFilter from "../../components/GenreFilter";
 import "./MovieList.css";
 
 const TABS = [
@@ -15,24 +16,6 @@ function isAbortError(err) {
 
 /* ---------- Icons (inline SVG — không cần thư viện) ---------- */
 
-function SearchIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-  );
-}
 
 function FilmIcon() {
   return (
@@ -113,6 +96,36 @@ function MovieCard({ movie }) {
 
         <span className="ml-card-btn">Xem chi tiết</span>
       </div>
+    </Link>
+  );
+}
+
+/** Khung poster trong banner — có poster thì hiển thị, lỗi/thiếu ảnh thì giữ khung gradient + chữ cái đầu. */
+function HeroFrame({ movie, index }) {
+  const [failed, setFailed] = useState(false);
+  const hasPoster = movie?.posterUrl && !failed;
+  const className = `ml-hero-frame ml-hero-frame--${index + 1}`;
+
+  if (!movie) return <div className={className} />;
+
+  return (
+    <Link
+      to={`/movies/${movie._id}`}
+      className={className}
+      aria-label={`Xem chi tiết phim ${movie.title || ""}`}
+      tabIndex={-1}
+    >
+      {hasPoster ? (
+        <img
+          src={movie.posterUrl}
+          alt=""
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="ml-hero-frame-fallback">
+          {(movie.title || "?").trim().charAt(0).toUpperCase()}
+        </span>
+      )}
     </Link>
   );
 }
@@ -212,8 +225,10 @@ function EmptyState({
 
 export default function MovieList() {
   const [activeTab, setActiveTab] = useState("now_showing");
-  const [keyword, setKeyword] = useState("");
-  const [submittedKeyword, setSubmittedKeyword] = useState("");
+  const [genre, setGenre] = useState("");
+  // Từ khóa lấy từ URL (?q=...) — do thanh tìm kiếm trên Header điều khiển.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const submittedKeyword = (searchParams.get("q") || "").trim();
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -284,6 +299,19 @@ export default function MovieList() {
     }
   }, []);
 
+  // Poster nổi bật cho banner — tải 1 lần, độc lập với tab/tìm kiếm.
+  const [heroMovies, setHeroMovies] = useState([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    getMoviesByStatus("now_showing", { signal: controller.signal })
+      .then((data) => {
+        const list = (Array.isArray(data) ? data : []).filter((m) => m?.posterUrl);
+        setHeroMovies(list.slice(0, 3));
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   // Cleanup khi unmount — hủy request đang chạy.
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -302,26 +330,28 @@ export default function MovieList() {
   }, [submittedKeyword, isSearchMode]);
 
   // Lọc theo tab đang chọn (chế độ search backend trả nhiều status → lọc ở client).
-  const visibleMovies = useMemo(
+  const tabMovies = useMemo(
     () => movies.filter((m) => m?.status === activeTab),
     [movies, activeTab],
   );
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const trimmed = keyword.trim();
-    if (!trimmed) {
-      setSubmittedKeyword("");
-      setError("");
-      return;
-    }
-    if (trimmed === submittedKeyword) {
-      // Cùng keyword → force refresh (user bấm tìm lại)
-      fetchSearch(trimmed);
-      return;
-    }
-    setSubmittedKeyword(trimmed);
-  };
+  const genres = useMemo(() => {
+    const unique = new Set();
+    tabMovies.forEach((m) =>
+      (Array.isArray(m?.genre) ? m.genre : []).forEach((g) => g && unique.add(g)),
+    );
+    return [...unique].sort((a, b) => a.localeCompare(b, "vi"));
+  }, [tabMovies]);
+
+  const activeGenre = genres.includes(genre) ? genre : "";
+
+  const visibleMovies = useMemo(
+    () =>
+      activeGenre
+        ? tabMovies.filter((m) => Array.isArray(m?.genre) && m.genre.includes(activeGenre))
+        : tabMovies,
+    [tabMovies, activeGenre],
+  );
 
   const handleClearSearch = () => {
     // Hủy request đang chạy + vô hiệu hóa request cũ
@@ -329,8 +359,7 @@ export default function MovieList() {
     abortRef.current = null;
     requestIdRef.current += 1;
 
-    setKeyword("");
-    setSubmittedKeyword("");
+    setSearchParams({}, { replace: true });
     setError("");
     // Không setLoading(false) ở đây vì Effect 1 sẽ tự fetchTab(activeTab)
     // và setLoading tương ứng (cache hit → false ngay; chưa có cache → true).
@@ -382,10 +411,10 @@ export default function MovieList() {
               thích của bạn ngay hôm nay.
             </p>
           </div>
-          <div className="ml-hero-visual" aria-hidden="true">
-            <div className="ml-hero-frame ml-hero-frame--1" />
-            <div className="ml-hero-frame ml-hero-frame--2" />
-            <div className="ml-hero-frame ml-hero-frame--3" />
+          <div className="ml-hero-visual">
+            {[0, 1, 2].map((i) => (
+              <HeroFrame key={heroMovies[i]?._id || `empty-${i}`} movie={heroMovies[i]} index={i} />
+            ))}
           </div>
         </div>
       </section>
@@ -411,41 +440,19 @@ export default function MovieList() {
               );
             })}
           </div>
-
-          <form className="ml-search" onSubmit={handleSubmit} role="search">
-            <input
-              type="text"
-              className="ml-search-input"
-              placeholder="Tìm phim theo tên..."
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              aria-label="Tìm phim theo tên"
-            />
-            {submittedKeyword && (
-              <button
-                type="button"
-                className="ml-search-clear"
-                onClick={handleClearSearch}
-                aria-label="Xoá tìm kiếm"
-              >
-                Xoá
-              </button>
-            )}
-            <button
-              type="submit"
-              className="ml-search-btn"
-              aria-label="Tìm kiếm"
-            >
-              <SearchIcon />
-            </button>
-          </form>
         </div>
 
         {isSearchMode && (
           <p className="ml-search-note">
             Kết quả cho: <strong>"{submittedKeyword}"</strong>
+            {" "}
+            <button type="button" className="ml-search-clear" onClick={handleClearSearch}>
+              Xoá tìm kiếm
+            </button>
           </p>
         )}
+
+        <GenreFilter genres={genres} value={activeGenre} onChange={setGenre} />
 
         <div
           id="ml-movie-panel"

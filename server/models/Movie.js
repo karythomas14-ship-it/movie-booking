@@ -50,6 +50,16 @@ const movieSchema = new mongoose.Schema(
       type: [{ type: String, trim: true }],
       default: [],
     },
+    country: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    language: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     posterUrl: {
       type: String,
       required: [true, 'Link poster là bắt buộc'],

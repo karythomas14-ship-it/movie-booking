@@ -12,8 +12,6 @@
   --mm-red-hover: #F6121D;
   --mm-text: #F5F5F5;
   --mm-text-muted: #A1A1AA;
-  --mm-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
   --mm-radius: 10px;
   --mm-radius-sm: 6px;
   --mm-transition: 0.2s ease;
@@ -24,7 +22,6 @@
   min-height: 100vh;
   background: var(--mm-bg);
   color: var(--mm-text);
-  font-family: var(--mm-font);
   padding: 32px 40px;
   box-sizing: border-box;
 }
@@ -41,7 +38,7 @@
 
 .mm-header__title {
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: -0.3px;
   margin: 0;
 }
@@ -59,7 +56,6 @@
   font-weight: 600;
   cursor: pointer;
   transition: background var(--mm-transition);
-  font-family: var(--mm-font);
 }
 
 .mm-btn-add:hover {
@@ -337,7 +333,6 @@
   border-radius: var(--mm-radius-sm);
   color: var(--mm-text);
   font-size: 14px;
-  font-family: var(--mm-font);
   transition: border-color var(--mm-transition);
   box-sizing: border-box;
 }
@@ -392,7 +387,6 @@
   font-weight: 600;
   cursor: pointer;
   transition: background var(--mm-transition);
-  font-family: var(--mm-font);
   min-width: 100px;
 }
 
@@ -415,7 +409,6 @@
   font-weight: 600;
   cursor: pointer;
   transition: all var(--mm-transition);
-  font-family: var(--mm-font);
 }
 
 .mm-btn-cancel:hover {
@@ -624,7 +617,6 @@
   font-weight: 600;
   cursor: pointer;
   transition: all var(--mm-transition);
-  font-family: var(--mm-font);
 }
 
 .mm-btn-retry:hover {

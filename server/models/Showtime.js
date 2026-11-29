@@ -4,7 +4,8 @@ const mongoose = require("mongoose");
 const showtimeSeatSchema = new mongoose.Schema(
   {
     seatCode: { type: String, required: true, trim: true, uppercase: true },
-    type: { type: String, enum: ["standard", "vip"], default: "standard" },
+    type: { type: String, enum: ["standard", "vip", "couple"], default: "standard" },
+    col: { type: Number, min: 1 }, // cột bắt đầu trên lưới (ghế đôi chiếm 2 cột)
     price: { type: Number, required: true, min: 0 },
     status: {
       type: String,
