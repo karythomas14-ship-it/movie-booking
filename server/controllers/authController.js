@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
+const { validatePasswordStrength } = require("../utils/passwordValidator");
 const {
   sendPasswordResetEmail,
   verifySmtpConnection,
@@ -70,7 +71,8 @@ const isValidPhone = (phone) => {
  */
 const register = async (req, res) => {
   try {
-    const { fullName, email, password, phone } = req.body || {};
+    const { fullName, email, password, confirmPassword, phone } =
+      req.body || {};
 
     // 1. Kiểm tra các trường bắt buộc
     if (!fullName || !String(fullName).trim()) {
@@ -103,17 +105,18 @@ const register = async (req, res) => {
       });
     }
 
-    if (!password || typeof password !== "string") {
+    const passwordError = validatePasswordStrength(password, "Mật khẩu");
+    if (passwordError) {
       return res.status(400).json({
         success: false,
-        message: "Vui lòng nhập mật khẩu",
+        message: passwordError,
       });
     }
 
-    if (password.length < 8) {
+    if (confirmPassword !== undefined && password !== confirmPassword) {
       return res.status(400).json({
         success: false,
-        message: "Mật khẩu phải có ít nhất 8 ký tự",
+        message: "Mật khẩu xác nhận không trùng khớp",
       });
     }
 
@@ -450,10 +453,11 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    if (!password || typeof password !== "string" || password.length < 8) {
+    const passwordError = validatePasswordStrength(password, "Mật khẩu mới");
+    if (passwordError) {
       return res.status(400).json({
         success: false,
-        message: "Mật khẩu mới phải có ít nhất 8 ký tự",
+        message: passwordError,
       });
     }
 

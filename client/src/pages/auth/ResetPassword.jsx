@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import authService from "../../services/authService";
+import {
+  getPasswordChecks,
+  validatePasswordMatch,
+  validatePasswordStrength,
+} from "../../utils/passwordValidation";
 import "../../styles/tv1-theme.css";
 import "../../styles/tv1-auth.css";
 
@@ -21,26 +26,24 @@ function ResetPassword() {
   const [apiSuccess, setApiSuccess] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const passwordChecks = {
-    minLength: password.length >= 8,
-    hasLetterAndNumber: /[a-zA-Z]/.test(password) && /[0-9]/.test(password),
-    matchesConfirm: confirmPassword.length > 0 && password === confirmPassword,
-  };
+  const passwordChecks = getPasswordChecks(password, confirmPassword);
 
   const validateForm = () => {
     const newErrors = {};
     if (!tokenInput.trim()) {
       newErrors.token = "Thiếu mã xác thực đặt lại mật khẩu";
     }
-    if (!password) {
-      newErrors.password = "Vui lòng nhập mật khẩu mới";
-    } else if (password.length < 8) {
-      newErrors.password = "Mật khẩu mới phải có ít nhất 8 ký tự";
+    const passwordError = validatePasswordStrength(password, "Mật khẩu mới");
+    if (passwordError) {
+      newErrors.password = passwordError;
     }
-    if (!confirmPassword) {
-      newErrors.confirmPassword = "Vui lòng xác nhận lại mật khẩu mới";
-    } else if (confirmPassword !== password) {
-      newErrors.confirmPassword = "Mật khẩu xác nhận không trùng khớp";
+    const confirmError = validatePasswordMatch(
+      password,
+      confirmPassword,
+      "Vui lòng xác nhận lại mật khẩu mới"
+    );
+    if (confirmError) {
+      newErrors.confirmPassword = confirmError;
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -166,11 +169,25 @@ function ResetPassword() {
                 <input
                   id="reset-password"
                   type={showPw ? "text" : "password"}
-                  placeholder="Tối thiểu 8 ký tự"
+                  placeholder="Tối thiểu 8 ký tự, gồm chữ và số"
                   value={password}
                   onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (errors.password) setErrors({ ...errors, password: "" });
+                    const nextPassword = e.target.value;
+                    setPassword(nextPassword);
+                    if (
+                      errors.password ||
+                      (errors.confirmPassword &&
+                        confirmPassword &&
+                        nextPassword === confirmPassword)
+                    ) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        password: "",
+                        ...(confirmPassword && nextPassword === confirmPassword
+                          ? { confirmPassword: "" }
+                          : {}),
+                      }));
+                    }
                   }}
                   autoComplete="new-password"
                   disabled={isSubmitting}

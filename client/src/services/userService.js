@@ -1,4 +1,8 @@
 import api from "./api";
+import {
+  validatePasswordMatch,
+  validatePasswordStrength,
+} from "../utils/passwordValidation";
 
 /**
  * Lấy danh sách người dùng dành cho Admin (có tìm kiếm, lọc, phân trang, sắp xếp)
@@ -43,6 +47,23 @@ export const updateMyProfile = async (profileData) => {
  * @param {{ currentPassword: string, newPassword: string, confirmPassword?: string }} passwordData
  */
 export const changeMyPassword = async (passwordData) => {
+  const passwordError = validatePasswordStrength(
+    passwordData?.newPassword,
+    "Mật khẩu mới"
+  );
+  if (passwordError) {
+    throw new Error(passwordError);
+  }
+  if (passwordData?.confirmPassword !== undefined) {
+    const matchError = validatePasswordMatch(
+      passwordData.newPassword,
+      passwordData.confirmPassword,
+      "Vui lòng xác nhận mật khẩu mới"
+    );
+    if (matchError) {
+      throw new Error(matchError);
+    }
+  }
   const response = await api.put("/users/change-password", passwordData);
   return response.data;
 };

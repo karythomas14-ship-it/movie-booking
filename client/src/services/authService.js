@@ -1,11 +1,31 @@
 import api from "./api";
+import {
+  validatePasswordMatch,
+  validatePasswordStrength,
+} from "../utils/passwordValidation";
 
 const authService = {
   /**
    * Đăng ký tài khoản mới
-   * @param {{ fullName: string, email: string, password: string, phone?: string }} payload
+   * @param {{ fullName: string, email: string, password: string, confirmPassword?: string, phone?: string }} payload
    */
   register: async (payload) => {
+    const passwordError = validatePasswordStrength(
+      payload?.password,
+      "Mật khẩu"
+    );
+    if (passwordError) {
+      throw new Error(passwordError);
+    }
+    if (payload?.confirmPassword !== undefined) {
+      const matchError = validatePasswordMatch(
+        payload.password,
+        payload.confirmPassword
+      );
+      if (matchError) {
+        throw new Error(matchError);
+      }
+    }
     const response = await api.post("/auth/register", payload);
     return response.data;
   },
@@ -41,6 +61,23 @@ const authService = {
    * @param {{ token: string, password: string, confirmPassword?: string }} payload
    */
   resetPassword: async (payload) => {
+    const passwordError = validatePasswordStrength(
+      payload?.password,
+      "Mật khẩu mới"
+    );
+    if (passwordError) {
+      throw new Error(passwordError);
+    }
+    if (payload?.confirmPassword !== undefined) {
+      const matchError = validatePasswordMatch(
+        payload.password,
+        payload.confirmPassword,
+        "Vui lòng xác nhận lại mật khẩu mới"
+      );
+      if (matchError) {
+        throw new Error(matchError);
+      }
+    }
     const response = await api.post("/auth/reset-password", payload);
     return response.data;
   },

@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const { normalizeVietnamPhone } = require("./authController");
+const { validatePasswordStrength } = require("../utils/passwordValidator");
 
 const VALID_ROLES = ["user", "staff", "admin"];
 
@@ -164,10 +165,14 @@ const changePassword = async (req, res) => {
       });
     }
 
-    if (typeof newPassword !== "string" || newPassword.length < 8) {
+    const newPasswordError = validatePasswordStrength(
+      newPassword,
+      "Mật khẩu mới"
+    );
+    if (newPasswordError) {
       return res.status(400).json({
         success: false,
-        message: "Mật khẩu mới phải có ít nhất 8 ký tự",
+        message: newPasswordError,
       });
     }
 

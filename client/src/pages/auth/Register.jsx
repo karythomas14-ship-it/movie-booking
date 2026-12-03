@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import {
+  getPasswordChecks,
+  validatePasswordMatch,
+  validatePasswordStrength,
+} from "../../utils/passwordValidation";
 import "../../styles/tv1-theme.css";
 import "../../styles/tv1-auth.css";
 
@@ -31,28 +36,30 @@ function Register() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
+    const nextFormData = {
+      ...formData,
       [name]: value,
-    }));
+    };
+    setFormData(nextFormData);
 
-    if (errors[name]) {
+    if (errors[name] || (name === "password" && errors.confirmPassword)) {
       setErrors((prev) => ({
         ...prev,
         [name]: "",
+        ...(name === "password" &&
+        nextFormData.confirmPassword &&
+        nextFormData.password === nextFormData.confirmPassword
+          ? { confirmPassword: "" }
+          : {}),
       }));
     }
   };
 
   // Kiểm tra các tiêu chí mật khẩu trực quan
-  const passwordChecks = {
-    minLength: formData.password.length >= 8,
-    hasLetterAndNumber:
-      /[a-zA-Z]/.test(formData.password) && /[0-9]/.test(formData.password),
-    matchesConfirm:
-      formData.confirmPassword.length > 0 &&
-      formData.password === formData.confirmPassword,
-  };
+  const passwordChecks = getPasswordChecks(
+    formData.password,
+    formData.confirmPassword
+  );
 
   const validateForm = () => {
     const newErrors = {};
@@ -78,16 +85,17 @@ function Register() {
       newErrors.phone = "Số điện thoại không hợp lệ (gồm 9–12 chữ số)";
     }
 
-    if (!formData.password) {
-      newErrors.password = "Vui lòng nhập mật khẩu";
-    } else if (formData.password.length < 8) {
-      newErrors.password = "Mật khẩu phải có ít nhất 8 ký tự";
+    const passwordError = validatePasswordStrength(formData.password, "Mật khẩu");
+    if (passwordError) {
+      newErrors.password = passwordError;
     }
 
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = "Vui lòng xác nhận lại mật khẩu";
-    } else if (formData.confirmPassword !== formData.password) {
-      newErrors.confirmPassword = "Mật khẩu xác nhận không trùng khớp";
+    const confirmError = validatePasswordMatch(
+      formData.password,
+      formData.confirmPassword
+    );
+    if (confirmError) {
+      newErrors.confirmPassword = confirmError;
     }
 
     setErrors(newErrors);
@@ -105,12 +113,13 @@ function Register() {
 
     setIsSubmitting(true);
     try {
-      // Chỉ gửi đúng 4 trường cho phép, tuyệt đối không gửi role hay status
+      // Chỉ gửi đúng các trường cho phép, tuyệt đối không gửi role hay status
       const payload = {
         fullName: formData.fullName.trim(),
         email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim(),
         password: formData.password,
+        confirmPassword: formData.confirmPassword,
       };
 
       const res = await register(payload);
@@ -339,7 +348,7 @@ function Register() {
                   id="reg-password"
                   type={showPassword ? "text" : "password"}
                   name="password"
-                  placeholder="Tối thiểu 8 ký tự"
+                  placeholder="Tối thiểu 8 ký tự, gồm chữ và số"
                   value={formData.password}
                   onChange={handleChange}
                   autoComplete="new-password"

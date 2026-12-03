@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import api from "../services/api";
+import authService from "../services/authService";
 
 // Tạo Context
 const AuthContext = createContext(null);
@@ -125,8 +126,7 @@ export function AuthProvider({ children }) {
 
   // Đăng ký
   const register = async (userData) => {
-    const response = await api.post("/auth/register", userData);
-    return response.data;
+    return authService.register(userData);
   };
 
   // Cập nhật thông tin người dùng trong state

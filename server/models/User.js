@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const { validatePasswordStrength } = require("../utils/passwordValidator");
 
 const userSchema = new mongoose.Schema(
   {
@@ -25,6 +26,19 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Vui lòng nhập mật khẩu"],
       minlength: [8, "Mật khẩu phải có ít nhất 8 ký tự"],
+      validate: {
+        validator: function (value) {
+          // Chỉ kiểm tra độ mạnh khi tạo mới hoặc khi mật khẩu thực sự được gán mới (trước bước bcrypt hash),
+          // giữ nguyên khả năng lưu các trường khác cho tài khoản hiện có.
+          if (!this.isNew && !this.isModified("password")) {
+            return true;
+          }
+          return validatePasswordStrength(value) === "";
+        },
+        message: (props) =>
+          validatePasswordStrength(props.value) ||
+          "Mật khẩu phải có ít nhất 8 ký tự, bao gồm cả chữ cái và chữ số",
+      },
       select: false,
     },
     phone: {

@@ -2,6 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { updateMyProfile, changeMyPassword } from "../../services/userService";
+import {
+  getPasswordChecks,
+  validatePasswordMatch,
+  validatePasswordStrength,
+} from "../../utils/passwordValidation";
 import "../../styles/tv1-theme.css";
 import "../../styles/tv1-auth.css";
 import "../../styles/tv1-profile.css";
@@ -220,6 +225,11 @@ function Profile() {
     }
   };
 
+  const passwordChecks = getPasswordChecks(
+    passwordForm.newPassword,
+    passwordForm.confirmPassword
+  );
+
   // Xử lý đổi mật khẩu
   const validatePassword = () => {
     const errs = {};
@@ -228,18 +238,23 @@ function Profile() {
       errs.currentPassword = "Vui lòng nhập mật khẩu hiện tại";
     }
 
-    if (!passwordForm.newPassword) {
-      errs.newPassword = "Vui lòng nhập mật khẩu mới";
-    } else if (passwordForm.newPassword.length < 8) {
-      errs.newPassword = "Mật khẩu mới phải có ít nhất 8 ký tự";
+    const newPasswordError = validatePasswordStrength(
+      passwordForm.newPassword,
+      "Mật khẩu mới"
+    );
+    if (newPasswordError) {
+      errs.newPassword = newPasswordError;
     } else if (passwordForm.newPassword === passwordForm.currentPassword) {
       errs.newPassword = "Mật khẩu mới không được trùng với mật khẩu hiện tại";
     }
 
-    if (!passwordForm.confirmPassword) {
-      errs.confirmPassword = "Vui lòng xác nhận mật khẩu mới";
-    } else if (passwordForm.confirmPassword !== passwordForm.newPassword) {
-      errs.confirmPassword = "Xác nhận mật khẩu mới không trùng khớp";
+    const confirmError = validatePasswordMatch(
+      passwordForm.newPassword,
+      passwordForm.confirmPassword,
+      "Vui lòng xác nhận mật khẩu mới"
+    );
+    if (confirmError) {
+      errs.confirmPassword = confirmError;
     }
 
     setPasswordErrors(errs);
@@ -777,7 +792,7 @@ function Profile() {
             <div className="tv1-account-card-header">
               <h2>Đổi mật khẩu</h2>
               <span>
-                Sử dụng mật khẩu tối thiểu 8 ký tự để bảo vệ tài khoản
+                Sử dụng mật khẩu tối thiểu 8 ký tự, bao gồm cả chữ cái và chữ số
               </span>
             </div>
 
@@ -893,18 +908,28 @@ function Profile() {
                     <input
                       id="pw-new"
                       type={showPw.new ? "text" : "password"}
-                      placeholder="Tối thiểu 8 ký tự"
+                      placeholder="Tối thiểu 8 ký tự, gồm chữ và số"
                       value={passwordForm.newPassword}
                       onChange={(e) => {
+                        const nextNewPassword = e.target.value;
                         setPasswordForm({
                           ...passwordForm,
-                          newPassword: e.target.value,
+                          newPassword: nextNewPassword,
                         });
-                        if (passwordErrors.newPassword) {
-                          setPasswordErrors({
-                            ...passwordErrors,
+                        if (
+                          passwordErrors.newPassword ||
+                          (passwordErrors.confirmPassword &&
+                            passwordForm.confirmPassword &&
+                            nextNewPassword === passwordForm.confirmPassword)
+                        ) {
+                          setPasswordErrors((prev) => ({
+                            ...prev,
                             newPassword: "",
-                          });
+                            ...(passwordForm.confirmPassword &&
+                            nextNewPassword === passwordForm.confirmPassword
+                              ? { confirmPassword: "" }
+                              : {}),
+                          }));
                         }
                       }}
                       autoComplete="new-password"
@@ -985,6 +1010,34 @@ function Profile() {
                     </p>
                   )}
                 </div>
+              </div>
+
+              <div
+                className="tv1-pw-hints"
+                aria-live="polite"
+                style={{ marginBottom: 14 }}
+              >
+                <span
+                  className={`tv1-pw-hint ${
+                    passwordChecks.minLength ? "is-valid" : ""
+                  }`}
+                >
+                  {passwordChecks.minLength ? "✓" : "○"} Tối thiểu 8 ký tự
+                </span>
+                <span
+                  className={`tv1-pw-hint ${
+                    passwordChecks.hasLetterAndNumber ? "is-valid" : ""
+                  }`}
+                >
+                  {passwordChecks.hasLetterAndNumber ? "✓" : "○"} Gồm chữ và số
+                </span>
+                <span
+                  className={`tv1-pw-hint ${
+                    passwordChecks.matchesConfirm ? "is-valid" : ""
+                  }`}
+                >
+                  {passwordChecks.matchesConfirm ? "✓" : "○"} Khớp xác nhận
+                </span>
               </div>
 
               <div className="tv1-account-actions-left">

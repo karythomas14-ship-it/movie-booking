@@ -31,8 +31,7 @@ const DEFAULT_BANNERS = [
     subtitle:
       "Hệ thống phòng chiếu màn hình cong cực đại, âm thanh vòm sống động và ghế VIP Sweetbox êm ái. Đặt vé trực tuyến chọn ngay vị trí trung tâm rạp.",
     badge: "★ BOM TẤN ĐANG CHIẾU",
-    imageUrl:
-      "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1280&q=80",
+    imageUrl: "/banners/dolby-atmos.jpg",
     linkUrl: "/movies",
     ctaText: "Khám phá phim ngay",
     order: 1,
@@ -69,8 +68,7 @@ const DEFAULT_PROMOTIONS = [
       "Ưu đãi đặc biệt mỗi Thứ 3 hàng tuần dành cho mọi thành viên M'Friends khi đặt vé trực tuyến trên hệ thống Movie Booking.",
     content:
       "Áp dụng cho tất cả các suất chiếu 2D tiêu chuẩn vào ngày Thứ 3 hàng tuần tại toàn bộ cụm rạp trên hệ thống. Thành viên đăng nhập tài khoản trước khi chọn ghế để được hưởng quyền lợi tích điểm M'Friends.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1585647347483-22b66260dfff?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/promotions/happy-tuesday.jpg",
     tag: "Ưu đãi hàng tuần",
     startDate: "2026-01-01T00:00:00.000Z",
     endDate: "2027-12-31T23:59:59.000Z",
@@ -109,8 +107,7 @@ const DEFAULT_NEWS = [
       "Tìm hiểu cách hệ thống âm thanh vòm đa chiều Dolby Atmos kết hợp máy chiếu Laser 4K mang lại chiều sâu hình ảnh và âm thanh chân thực tại rạp.",
     content:
       "Hệ thống phòng chiếu tiêu chuẩn quốc tế tại Movie Booking được trang bị âm thanh Dolby Atmos với hàng chục kênh loa độc lập bố trí quanh khán phòng và trên trần.\n\nKhi kết hợp cùng máy chiếu Laser 4K có độ tương phản cao, từng khung hình hành động và hiệu ứng ánh sáng đều trở nên sắc nét ở mọi vị trí ghế ngồi trong rạp.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=800&q=80",
+    thumbnail: "/news/dolby-atmos-4k.jpg",
     category: "Công nghệ rạp",
     author: "Ban biên tập Movie Booking",
     status: "published",
@@ -122,8 +119,7 @@ const DEFAULT_NEWS = [
       "Vị trí trung tâm cách màn hình khoảng 2/3 chiều sâu phòng chiếu luôn là tọa độ vàng để thưởng thức trọn vẹn cả hình ảnh lẫn âm thanh vòm.",
     content:
       "Khi đặt vé trực tuyến trên Movie Booking, sơ đồ ghế theo thời gian thực giúp bạn dễ dàng quan sát toàn bộ bố cục phòng chiếu.\n\nCác hàng ghế trung tâm (thường là hàng E, F, G) nằm trên trục hội tụ âm thanh chính, mang lại góc nhìn tự nhiên không cần ngước cổ và cảm nhận hiệu ứng âm thanh cân bằng nhất.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1595769816263-9b910be24d5f?auto=format&fit=crop&w=800&q=80",
+    thumbnail: "/news/best-cinema-seats.jpg",
     category: "Kinh nghiệm xem phim",
     author: "Ban biên tập Movie Booking",
     status: "published",
@@ -135,8 +131,7 @@ const DEFAULT_NEWS = [
       "Không cần in vé giấy tại quầy: xuất trình mã QR ngay trên điện thoại để qua cửa soát vé nhanh chóng và tích điểm tự động vào hồ sơ.",
     content:
       "Sau khi hoàn tất chọn ghế và thanh toán trên hệ thống, mỗi đơn vé sẽ được cấp một mã QR định danh duy nhất trong mục Lịch sử đặt vé.\n\nKhi tới rạp, bạn chỉ cần mở mã vé QR để nhân viên soát vé quét xác nhận. Đồng thời, điểm thưởng từ giao dịch sẽ tự động cộng vào tài khoản M'Friends của bạn.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=800&q=80",
+    thumbnail: "/news/qr-ticket-guide.jpg",
     category: "Hướng dẫn thành viên",
     author: "Ban biên tập Movie Booking",
     status: "published",
