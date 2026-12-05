@@ -12,7 +12,7 @@
     "update:posters": "node seed/updatePosters.js",
     "seed:tv2": "node seed/seedTV2.js",
     "seed:tv4": "node seed/seedTV4.js",
-    "test": "node --test tests/tv3.test.js"
+    "test": "node --test tests/tv3.test.js tests/passwordValidation.test.js"
   },
   "keywords": [],
   "author": "",
