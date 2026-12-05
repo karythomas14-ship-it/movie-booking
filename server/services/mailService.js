@@ -1,9 +1,14 @@
 const nodemailer = require("nodemailer");
+const {
+  getBrevoApiKey,
+  sendBrevoTransactionalEmail,
+} = require("../utils/emailService");
 
 let cachedTransporter = null;
 let cachedKey = "";
 
-const isMailConfigured = () => Boolean(process.env.SMTP_HOST);
+const isMailConfigured = () =>
+  Boolean(getBrevoApiKey() || process.env.SMTP_HOST);
 
 const getTransporter = () => {
   const key = [
@@ -41,6 +46,18 @@ const sendMail = async ({ to, subject, html, text, attachments = [] }) => {
   }
 
   try {
+    if (getBrevoApiKey()) {
+      await sendBrevoTransactionalEmail({
+        to,
+        subject,
+        html,
+        text,
+        attachments,
+      });
+      console.log(`[Mail] Đã gửi email "${subject}" tới ${to} (Brevo API)`);
+      return { sent: true, skipped: false };
+    }
+
     await getTransporter().sendMail({ from: getSender(), to, subject, html, text, attachments });
     console.log(`[Mail] Đã gửi email "${subject}" tới ${to}`);
     return { sent: true, skipped: false };

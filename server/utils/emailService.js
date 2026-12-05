@@ -11,14 +11,170 @@ const dotenv = require("dotenv");
 const nodemailer = require("nodemailer");
 
 const ENV_PATH = path.resolve(__dirname, "../.env");
+const BREVO_SENDERS_URL = "https://api.brevo.com/v3/senders";
+const BREVO_EMAIL_URL = "https://api.brevo.com/v3/smtp/email";
+
+let cachedBrevoSender = null;
+let cachedBrevoKey = "";
+let cachedBrevoExpiresAt = 0;
+
+const syncLocalEnvIfPresent = () => {
+  if (process.env.NODE_ENV !== "test" && fs.existsSync(ENV_PATH)) {
+    dotenv.config({ path: ENV_PATH, override: true, quiet: true });
+  }
+};
+
+const getBrevoApiKey = () => {
+  syncLocalEnvIfPresent();
+  return String(process.env.BREVO_API_KEY || "").trim();
+};
+
+/**
+ * Xác thực BREVO_API_KEY và lấy địa chỉ người gửi hợp lệ đã kích hoạt trên Brevo
+ */
+const resolveBrevoSender = async (apiKey) => {
+  const explicitEmail = String(process.env.BREVO_SENDER_EMAIL || "").trim();
+  const explicitName = String(
+    process.env.BREVO_SENDER_NAME || "Movie Booking Cinema"
+  ).trim();
+
+  if (explicitEmail) {
+    return { email: explicitEmail, name: explicitName };
+  }
+
+  const now = Date.now();
+  if (
+    cachedBrevoSender &&
+    cachedBrevoKey === apiKey &&
+    now < cachedBrevoExpiresAt
+  ) {
+    return cachedBrevoSender;
+  }
+
+  const res = await fetch(BREVO_SENDERS_URL, {
+    method: "GET",
+    headers: {
+      accept: "application/json",
+      "api-key": apiKey,
+    },
+    signal: AbortSignal.timeout(12000),
+  });
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+
+  if (!res.ok) {
+    const err = new Error(
+      data?.message || `Brevo verify failed (${res.status})`
+    );
+    err.code = data?.code || "BREVO_AUTH_FAILED";
+    err.responseCode = res.status;
+    throw err;
+  }
+
+  const senders = Array.isArray(data?.senders) ? data.senders : [];
+  const activeSender =
+    senders.find((s) => s && s.active && s.email) ||
+    senders.find((s) => s && s.email);
+
+  if (!activeSender) {
+    const err = new Error(
+      "Tài khoản Brevo chưa có địa chỉ Sender nào được xác thực."
+    );
+    err.code = "BREVO_NO_ACTIVE_SENDER";
+    throw err;
+  }
+
+  cachedBrevoSender = {
+    email: activeSender.email,
+    name: activeSender.name || "Movie Booking Cinema",
+  };
+  cachedBrevoKey = apiKey;
+  cachedBrevoExpiresAt = now + 10 * 60 * 1000;
+  return cachedBrevoSender;
+};
+
+/**
+ * Gửi email qua HTTPS REST API của Brevo (cổng 443 - hoạt động ổn định trên Render Free)
+ */
+const sendBrevoTransactionalEmail = async ({
+  to,
+  subject,
+  html,
+  text,
+  attachments = [],
+}) => {
+  const apiKey = getBrevoApiKey();
+  if (!apiKey) {
+    const err = new Error("Chưa cấu hình BREVO_API_KEY.");
+    err.code = "BREVO_NOT_CONFIGURED";
+    throw err;
+  }
+
+  const sender = await resolveBrevoSender(apiKey);
+  const payload = {
+    sender: { name: sender.name, email: sender.email },
+    to: [{ email: String(to).trim() }],
+    subject,
+  };
+  if (html) payload.htmlContent = html;
+  if (text) payload.textContent = text;
+
+  if (Array.isArray(attachments) && attachments.length > 0) {
+    const mapped = attachments
+      .filter((att) => att && att.content && att.filename)
+      .map((att) => ({
+        name: att.filename,
+        content: Buffer.isBuffer(att.content)
+          ? att.content.toString("base64")
+          : Buffer.from(String(att.content)).toString("base64"),
+      }));
+    if (mapped.length > 0) {
+      payload.attachment = mapped;
+    }
+  }
+
+  const res = await fetch(BREVO_EMAIL_URL, {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      "api-key": apiKey,
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+
+  if (!res.ok) {
+    const err = new Error(data?.message || `Brevo send failed (${res.status})`);
+    err.code = data?.code || "BREVO_SEND_FAILED";
+    err.responseCode = res.status;
+    throw err;
+  }
+
+  return {
+    sent: true,
+    mode: "brevo-api",
+    messageId: data?.messageId || null,
+  };
+};
 
 /**
  * Đọc cấu hình SMTP mới nhất (tự động đồng bộ từ server/.env nếu process chưa kịp nạp)
  */
 const getSmtpConfig = () => {
-  if (fs.existsSync(ENV_PATH)) {
-    dotenv.config({ path: ENV_PATH, override: true, quiet: true });
-  }
+  syncLocalEnvIfPresent();
 
   const user = String(
     process.env.SMTP_USER || process.env.EMAIL_USER || ""
@@ -93,6 +249,28 @@ const createSmtpTransporter = () => {
  * Kiểm tra kết nối và xác thực SMTP (chỉ trả về thông tin và mã lỗi an toàn, không lộ secret)
  */
 const verifySmtpConnection = async () => {
+  const brevoKey = getBrevoApiKey();
+  if (brevoKey) {
+    try {
+      const sender = await resolveBrevoSender(brevoKey);
+      return {
+        ok: true,
+        provider: "brevo-api",
+        host: "api.brevo.com",
+        port: 443,
+        secure: true,
+        sender: sender.email,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        code: error.code || "BREVO_VERIFY_FAILED",
+        responseCode: error.responseCode || null,
+        command: "HTTPS_BREVO",
+      };
+    }
+  }
+
   try {
     const { transporter, config } = createSmtpTransporter();
     await transporter.verify();
@@ -124,8 +302,6 @@ const sendPasswordResetEmail = async ({
   resetUrl,
   expiresInMinutes = 15,
 }) => {
-  const { transporter, config } = createSmtpTransporter();
-
   const subject = "[Movie Booking] Yêu cầu đặt lại mật khẩu tài khoản";
 
   const html = `
@@ -146,6 +322,18 @@ const sendPasswordResetEmail = async ({
       </div>
     </div>
   `;
+
+  if (getBrevoApiKey()) {
+    const result = await sendBrevoTransactionalEmail({ to, subject, html });
+    if (process.env.NODE_ENV !== "test") {
+      console.info(
+        `[EmailService] Đã gửi email đặt lại mật khẩu qua Brevo HTTPS API (messageId=${result.messageId || "ok"})`
+      );
+    }
+    return result;
+  }
+
+  const { transporter, config } = createSmtpTransporter();
 
   const info = await transporter.sendMail({
     from: config.from,
@@ -182,12 +370,6 @@ const sendContactReplyEmail = async ({
     return { sent: false, mode: "mock_not_sent" };
   }
 
-  const config = getSmtpConfig();
-  if (!config.isConfigured) {
-    return { sent: false, mode: "mock_not_sent" };
-  }
-
-  const { transporter } = createSmtpTransporter();
   const mailSubject = `[Movie Booking] Phản hồi yêu cầu hỗ trợ: ${subject}`;
 
   const html = `
@@ -209,6 +391,22 @@ const sendContactReplyEmail = async ({
     </div>
   `;
 
+  if (getBrevoApiKey()) {
+    await sendBrevoTransactionalEmail({
+      to,
+      subject: mailSubject,
+      html,
+    });
+    return { sent: true, mode: "brevo_api_sent" };
+  }
+
+  const config = getSmtpConfig();
+  if (!config.isConfigured) {
+    return { sent: false, mode: "mock_not_sent" };
+  }
+
+  const { transporter } = createSmtpTransporter();
+
   await transporter.sendMail({
     from: config.from,
     to,
@@ -222,6 +420,8 @@ const sendContactReplyEmail = async ({
 module.exports = {
   sendPasswordResetEmail,
   sendContactReplyEmail,
+  sendBrevoTransactionalEmail,
+  getBrevoApiKey,
   verifySmtpConnection,
   getSmtpConfig,
 };
