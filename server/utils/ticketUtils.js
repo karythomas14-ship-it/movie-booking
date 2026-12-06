@@ -1,3 +1,5 @@
+// TV4
+// Tạo mã vé ngắn, tạo và kiểm tra mã QR có chữ ký để chống làm giả
 const crypto = require("crypto");
 const QRCode = require("qrcode");
 
