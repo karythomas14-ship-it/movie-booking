@@ -1,3 +1,5 @@
+// TV4
+// Tính tiền đơn: tiền ghế cộng combo trừ giảm giá áp dụng cho cả báo giá và tạo đơn
 const mongoose = require("mongoose");
 const Combo = require("../models/Combo");
 const { ServiceError } = require("../utils/serviceError");
