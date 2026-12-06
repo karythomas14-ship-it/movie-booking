@@ -1,3 +1,5 @@
+// TV4
+// Staff quét QR hoặc nhập mã để soát vé
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 
