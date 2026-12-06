@@ -1,3 +1,5 @@
+// TV4
+// Trang đặt vé 3 bước: xác nhận ghế, chọn combo, nhập voucher
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
