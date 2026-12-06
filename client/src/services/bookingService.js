@@ -1,3 +1,5 @@
+// TV4
+// File bọc các lệnh gọi API server cho phần Booking để React gọi
 import api from "./api";
 import { getErrorMessage } from "./showtimeService";
 
