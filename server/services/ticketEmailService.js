@@ -1,3 +1,5 @@
+// TV4
+// Soạn và gửi email vé kèm mã QR
 const Booking = require("../models/Booking");
 const Payment = require("../models/Payment");
 require("../models/User");
