@@ -1,3 +1,5 @@
+// TV4
+// Model Voucher
 const mongoose = require("mongoose");
 
 const DISCOUNT_TYPES = ["percent", "fixed"];
