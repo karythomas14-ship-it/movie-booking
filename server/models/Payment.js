@@ -1,3 +1,5 @@
+// TV4
+// Tạo một bản ghi khi khách thanh toán
 const mongoose = require("mongoose");
 
 const PAYMENT_METHODS = ["mock", "momo", "vnpay", "card"];
