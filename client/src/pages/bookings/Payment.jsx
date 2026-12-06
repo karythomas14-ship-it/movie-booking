@@ -1,3 +1,5 @@
+// TV4
+// Trang thanh toán: đếm ngược 10 phút, chọn VNPay hay mock
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
