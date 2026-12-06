@@ -1,3 +1,5 @@
+/* TV4 */
+/* Toàn bộ giao diện phần TV4 */
 .tv4-narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
 .tv4-muted { color: var(--text-secondary); font-size: 0.9em; }
 .tv4-hint { margin-top: 12px; color: var(--text-muted); font-size: 0.85em; }
