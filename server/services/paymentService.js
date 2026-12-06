@@ -1,3 +1,5 @@
+// TV4
+// Xử lý sau thanh toán: xác nhận đơn, cộng điểm, gửi email, xử lý callback của VNPay
 const crypto = require("crypto");
 const Booking = require("../models/Booking");
 const Payment = require("../models/Payment");
