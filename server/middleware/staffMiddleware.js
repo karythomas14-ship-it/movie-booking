@@ -1,3 +1,5 @@
+// TV4
+// Cho phép staff và admin vào các việc soát vé
 const STAFF_ROLES = ["admin", "staff"];
 
 const staffOrAdmin = (req, res, next) => {
