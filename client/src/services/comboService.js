@@ -1,5 +1,5 @@
 // TV4
-// File bọc các lệnh gọi API server cho phần Combo để React gọi
+// Bọc các lệnh gọi API server cho phần Combo để React gọi
 import api from "./api";
 import { authConfig } from "./bookingService";
 
