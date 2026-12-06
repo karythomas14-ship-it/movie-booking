@@ -1,3 +1,5 @@
+// TV4
+// Khung tóm tắt đơn bên cạnh: ghế, combo, giảm giá, tổng tiền
 import { formatPrice } from "./bookingUtils";
 
 function OrderSummary({ seats = [], seatsAmount, combos = [], voucherCode, discountAmount = 0, totalAmount, loading = false }) {
