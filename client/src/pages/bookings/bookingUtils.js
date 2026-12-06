@@ -1,3 +1,5 @@
+// TV4
+// Hàm nhỏ dùng chung: định dạng tiền, ngày giờ, nhãn trạng thái, luật hủy vé
 export { formatPrice, formatDateTime, formatTime } from "../showtimes/showtimeUtils";
 
 export const STATUS_LABEL = {
