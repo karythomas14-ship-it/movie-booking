@@ -1,3 +1,5 @@
+// TV4
+// Bọc các lệnh gọi API server cho phần Stats để React gọi
 import api from "./api";
 import { authConfig } from "./bookingService";
 
