@@ -1,3 +1,5 @@
+// TV4
+// Gửi mail bằng SMTP, để ticketEmailService gọi tới
 const nodemailer = require("nodemailer");
 const {
   getBrevoApiKey,
