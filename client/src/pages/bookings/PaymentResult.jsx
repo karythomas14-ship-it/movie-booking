@@ -1,3 +1,5 @@
+// TV4
+// Kết quả sau khi VNPay trả khách về; tự hỏi lại server vài lần nếu kết quả chưa về kịp
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
