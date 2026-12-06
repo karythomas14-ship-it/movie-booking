@@ -1,3 +1,5 @@
+// TV4
+// Thanh các bước phía trên trang
 import { BOOKING_STEPS } from "./bookingUtils";
 
 function BookingSteps({ current }) {
