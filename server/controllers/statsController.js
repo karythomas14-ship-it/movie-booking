@@ -1,3 +1,5 @@
+// TV4
+// Tính số liệu cho Dashboard: doanh thu, vé bán ra, phim bán chạy
 const Booking = require("../models/Booking");
 const Showtime = require("../models/Showtime");
 const Movie = require("../models/Movie");
