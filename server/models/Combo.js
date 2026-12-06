@@ -1,5 +1,5 @@
 // TV4
-// Model Combo bắp nước 
+// Model Món bắp nước: tên, giá, loại, đang bán hay không
 const mongoose = require("mongoose");
 
 const COMBO_CATEGORIES = ["combo", "popcorn", "drink", "snack"];
