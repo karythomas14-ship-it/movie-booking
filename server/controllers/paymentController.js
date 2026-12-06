@@ -1,3 +1,5 @@
+// TV4
+// Nhận yêu cầu thanh toán: thanh toán mock, tạo link VNPay, nhận kết quả VNPay (Return URL và IPN)
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Payment = require("../models/Payment");
