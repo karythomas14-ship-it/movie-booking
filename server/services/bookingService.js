@@ -1,3 +1,5 @@
+// TV4
+// Đặt đơn:  Giữ ghế, tạo đơn, nhả ghế, xác nhận ghế, dọn đơn quá 10 phút chưa trả tiền
 const mongoose = require("mongoose");
 const Showtime = require("../models/Showtime");
 const Booking = require("../models/Booking");
