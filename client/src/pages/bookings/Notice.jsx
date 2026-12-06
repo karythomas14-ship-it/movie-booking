@@ -1,3 +1,5 @@
+// TV4
+// Khung thông báo thành công hoặc lỗi
 
 function Notice({ type = "success", children, onClose }) {
   if (!children) return null;
