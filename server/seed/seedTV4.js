@@ -1,3 +1,5 @@
+// TV4
+// Nạp dữ liệu mẫu (combo, voucher, đơn mẫu) để demo có số liệu ngay
 const dns = require("node:dns");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
