@@ -1,3 +1,5 @@
+// TV4
+// Vé điện tử có mã QR, in vé, gửi lại email
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
