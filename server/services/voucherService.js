@@ -1,3 +1,5 @@
+// TV4
+// Kiểm tra mã giảm giá dùng được không, tính số tiền giảm, giữ hoặc trả lại lượt dùng
 const Voucher = require("../models/Voucher");
 const Booking = require("../models/Booking");
 const { ServiceError } = require("../utils/serviceError");
