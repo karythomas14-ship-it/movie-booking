@@ -1,3 +1,5 @@
+// TV4
+// Model Combo bắp nước 
 const mongoose = require("mongoose");
 
 const COMBO_CATEGORIES = ["combo", "popcorn", "drink", "snack"];
