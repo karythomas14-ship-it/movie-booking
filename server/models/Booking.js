@@ -1,7 +1,9 @@
+// TV4
+// Lưu 1 đơn đặt vé: ai đặt, suất nào, ghế nào, bao nhiêu tiền, trạng thái, hạn thanh toán
 const mongoose = require("mongoose");
-
+// Trạng thái đặt vé
 const BOOKING_STATUSES = ["pending_payment", "confirmed", "cancelled", "expired"];
-
+// Đơn đặt vé
 const bookingSchema = new mongoose.Schema(
   {
     userId: {
@@ -36,7 +38,8 @@ const bookingSchema = new mongoose.Schema(
     },
     voucherCode: { type: String, default: "", trim: true, uppercase: true },
     discountAmount: { type: Number, default: 0, min: 0 },
-    pointsEarned: { type: Number, default: 0, min: 0 },
+    pointsEarned: { type: Number, default: 0, min: 0 }
+    ,
     status: {
       type: String,
       enum: BOOKING_STATUSES,
