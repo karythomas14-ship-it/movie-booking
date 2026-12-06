@@ -1,3 +1,5 @@
+// TV4
+// Nhận yêu cầu về đơn: báo giá, tạo đơn, xem đơn, hủy, soát vé, gửi lại email
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Payment = require("../models/Payment");
