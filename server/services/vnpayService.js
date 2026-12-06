@@ -1,3 +1,5 @@
+// TV4
+// Tích hợp VNPay: tạo đường dẫn thanh toán có chữ ký, kiểm tra chữ ký khi VNPay báo kết quả
 const crypto = require("crypto");
 
 const DEFAULT_PAYMENT_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
