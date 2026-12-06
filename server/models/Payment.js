@@ -1,5 +1,5 @@
 // TV4
-// Tạo một bản ghi khi khách thanh toán
+// Tạo một bản ghi khi khách thanh toán gồm: số tiền, cách trả (VNPay hay mock), mã giao dịch, thành công hay thất bại, hoàn tiền
 const mongoose = require("mongoose");
 
 const PAYMENT_METHODS = ["mock", "momo", "vnpay", "card"];
