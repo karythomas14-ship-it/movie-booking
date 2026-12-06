@@ -1,5 +1,5 @@
 // TV4
-// Model Voucher
+// Model Voucher :giảm theo % hay số tiền, hạn dùng, số lượt, đơn tối thiểu
 const mongoose = require("mongoose");
 
 const DISCOUNT_TYPES = ["percent", "fixed"];
