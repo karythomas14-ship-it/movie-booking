@@ -33,4 +33,7 @@ npm run dev               # chạy tại http://localhost:5173
 - `docs/Database.md`: các collection
 - `docs/Assignment.md`: phân công nhiệm vụ
 - `docs/PROJECT-STRUCTURE.md`: cấu trúc thư mục
-- `TV4-HUONG-DAN.md`: cấu hình VNPay, SMTP, soát vé
+
+## Triển khai trực tuyến
+- **Frontend:** https://movie-booking-web.onrender.com
+- **Backend API:** https://movie-booking-api-y7uh.onrender.com
