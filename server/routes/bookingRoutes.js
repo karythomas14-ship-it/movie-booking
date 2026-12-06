@@ -1,3 +1,5 @@
+// TV4
+// Chỉ dẫn cho Booking
 const express = require("express");
 const { protect, adminOnly } = require("../utils/guards");
 const { staffOrAdmin } = require("../middleware/staffMiddleware");
