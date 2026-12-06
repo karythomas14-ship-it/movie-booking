@@ -1,3 +1,5 @@
+// TV4
+// Thêm, sửa, xóa, liệt kê voucher; danh sách mã dùng được cho khách
 const mongoose = require("mongoose");
 const Voucher = require("../models/Voucher");
 const { listAvailableVouchers, normalizeVoucherCode } = require("../services/voucherService");
